@@ -2,6 +2,19 @@
 	"schema": 1,
 	"releases": [
 		{
+			"version": "1.9.2",
+			"date": "2026-12-04",
+			"title": "Novidades da 1.9.2",
+			"highlights": [
+				{
+					"id": "notificacoes-por-conta",
+					"icon": "bi-bell-slash",
+					"title": "Controle de notificações por conta corrigido",
+					"body": "Ao desligar as notificações de uma conta, a preferência passa a ser respeitada também pelos avisos emitidos diretamente pelos serviços."
+				}
+			]
+		},
+		{
 			"version": "1.9.1",
 			"date": "2026-11-10",
 			"title": "Novidades da 1.9.1",

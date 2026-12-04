@@ -57,7 +57,7 @@ Constants = {
 	}
 };
 
-Constants.version = "1.9.1";
+Constants.version = "1.9.2";
 
 Constants.whatsapp.url = "https://web.whatsapp.com/";
 
