@@ -30,40 +30,80 @@ if (process.platform === "darwin") {
 	} catch (e) {}
 }
 
+const MAX_RECENT_NOTIFICATIONS = 64;
+const recentNotifications = new Map();
+let clickListenerRegistered = false;
+
+function rememberNotification(tag, instance) {
+	if (!tag || !instance) return;
+	recentNotifications.delete(tag);
+	recentNotifications.set(tag, instance);
+	if (recentNotifications.size > MAX_RECENT_NOTIFICATIONS) {
+		const oldestKey = recentNotifications.keys().next().value;
+		if (oldestKey !== undefined) recentNotifications.delete(oldestKey);
+	}
+}
+
+function forgetNotification(tag, instance) {
+	if (!tag) return;
+	if (recentNotifications.get(tag) === instance) recentNotifications.delete(tag);
+}
+
+function registerClickListener() {
+	if (clickListenerRegistered || !Constants?.event?.fireNotificationClick) return;
+	clickListenerRegistered = true;
+	ipcRenderer.on(Constants.event.fireNotificationClick, (event, tag) => {
+		const instance = tag ? recentNotifications.get(tag) : null;
+		if (instance && typeof instance.onclick === 'function') {
+			instance.onclick();
+		}
+	});
+}
+
+function emitNotification(title, options = {}, instance = null) {
+	if (!instanceId || !Constants) return;
+	const opts = options && typeof options === 'object' ? options : {};
+	const tag = opts.tag || '';
+	if (instance && tag) rememberNotification(tag, instance);
+
+	const notifData = {
+		id: instanceId,
+		title: title,
+		options: {
+			body: opts.body || '',
+			tag,
+			icon: opts.icon || ''
+		}
+	};
+
+	// Fetch icon if provided
+	if (opts.icon && typeof fetch === 'function' && typeof FileReader === 'function') {
+		fetch(opts.icon)
+			.then(r => r.blob())
+			.then(blob => new Promise(res => {
+				const reader = new FileReader();
+				reader.onload = e => res(e.target.result);
+				reader.readAsDataURL(blob);
+			}))
+			.then(dataUrl => {
+				notifData.icon = dataUrl;
+				ipcRenderer.send(Constants.event.newRendererNotification, notifData);
+			})
+			.catch(() => {
+				ipcRenderer.send(Constants.event.newRendererNotification, notifData);
+			});
+	} else {
+		ipcRenderer.send(Constants.event.newRendererNotification, notifData);
+	}
+}
+
 // Intercept window.Notification to forward to main process
 class GenericNotificationServer {
 	constructor(title, options = {}) {
-		if (!instanceId || !Constants) return;
-		
-		const notifData = {
-			id: instanceId,
-			title: title,
-			options: {
-				body: options.body || '',
-				tag: options.tag || '',
-				icon: options.icon || ''
-			}
-		};
-
-		// Fetch icon if provided
-		if (options.icon) {
-			fetch(options.icon)
-				.then(r => r.blob())
-				.then(blob => new Promise(res => {
-					const reader = new FileReader();
-					reader.onload = e => res(e.target.result);
-					reader.readAsDataURL(blob);
-				}))
-				.then(dataUrl => {
-					notifData.icon = dataUrl;
-					ipcRenderer.send(Constants.event.newRendererNotification, notifData);
-				})
-				.catch(() => {
-					ipcRenderer.send(Constants.event.newRendererNotification, notifData);
-				});
-		} else {
-			ipcRenderer.send(Constants.event.newRendererNotification, notifData);
-		}
+		this._tag = options && options.tag ? options.tag : '';
+		this.onclick = null;
+		this.onclose = null;
+		emitNotification(title, options, this);
 	}
 
 	static permission = 'granted';
@@ -72,10 +112,20 @@ class GenericNotificationServer {
 		if (typeof cb === 'function') cb('granted');
 		return Promise.resolve('granted');
 	}
-	close() {}
+	close() {
+		forgetNotification(this._tag, this);
+		if (typeof this.onclose === 'function') this.onclose();
+	}
 }
 
 window.Notification = GenericNotificationServer;
+
+if (typeof ServiceWorkerRegistration !== 'undefined' && ServiceWorkerRegistration.prototype) {
+	ServiceWorkerRegistration.prototype.showNotification = function showNotification(title, options = {}) {
+		emitNotification(title, options);
+		return Promise.resolve();
+	};
+}
 
 // Watch document title for unread count: e.g. "(3) Teams", "(12) Telegram"
 const extractUnreadFromTitle = () => {
@@ -88,10 +138,10 @@ const extractUnreadFromTitle = () => {
 };
 
 // Title mutation observer
-const titleEl = document.querySelector('title');
+const titleEl = typeof document !== 'undefined' ? document.querySelector('title') : null;
 if (titleEl) {
 	new MutationObserver(extractUnreadFromTitle).observe(titleEl, { childList: true, characterData: true });
-} else {
+} else if (typeof setInterval === 'function') {
 	setInterval(extractUnreadFromTitle, 2000);
 }
 
@@ -99,5 +149,10 @@ ipcRenderer.on("init-generic-instance", (event, data) => {
 	instanceId = data.id;
 	instanceName = data.name;
 	Constants = data.constants;
+	registerClickListener();
 	console.log(`Generic messenger initialized for "${instanceName} (${instanceId})"`);
 });
+
+if (typeof module !== 'undefined' && module.exports) {
+	module.exports = { GenericNotificationServer, emitNotification };
+}
