@@ -127,8 +127,8 @@ Para instalar, use o pacote pronto:
 ou compile localmente a partir da raiz do repositório:
   ./build-local.sh"
 
-# O AppImage (tipo 2, squashfs) carrega o .desktop que o electron-builder
-# gerou, com a versão em X-AppImage-Version. Extrai só esse arquivo, em um
+# O arquivo .desktop do AppImage pode incluir X-AppImage-Version.
+# Extrai só esse arquivo, em um
 # diretório temporário, sem executar o aplicativo.
 detect_installed_version() {
 	local tmp desktop
@@ -174,7 +174,7 @@ fi
 # Percorre as URLs de download da release e escolhe o AppImage da versão.
 ASSET_URL="$(printf '%s' "$RELEASE_JSON" \
 	| grep -o '"browser_download_url": *"[^"]*"' \
-	| grep -F "MultiChat-${LATEST_VERSION}.AppImage" \
+	| grep -F "/MultiChat-${LATEST_VERSION}.AppImage\"" \
 	| sed 's/.*"\(https\?:\/\/[^"]*\)".*/\1/' \
 	| head -1)"
 
@@ -231,7 +231,7 @@ ok "download concluído ($(du -h "$APPIMAGE_PATH" | cut -f1))"
 info "Conferindo a integridade (SHA-256)"
 SUMS_URL="https://github.com/${REPO}/releases/download/v${LATEST_VERSION}/SHA256SUMS.txt"
 if curl -fsSL -o "${DOWNLOAD_DIR}/SHA256SUMS.txt" "$SUMS_URL" 2>/dev/null; then
-	EXPECTED="$(grep "MultiChat-${LATEST_VERSION}.AppImage\$" "${DOWNLOAD_DIR}/SHA256SUMS.txt" | awk '{print $1}' | head -1)"
+	EXPECTED="$(awk -v name="MultiChat-${LATEST_VERSION}.AppImage" '$2 == name {print $1; exit}' "${DOWNLOAD_DIR}/SHA256SUMS.txt")"
 
 	if [ -n "$EXPECTED" ]; then
 		ACTUAL="$(sha256sum "$APPIMAGE_PATH" | awk '{print $1}')"
@@ -242,10 +242,10 @@ if curl -fsSL -o "${DOWNLOAD_DIR}/SHA256SUMS.txt" "$SUMS_URL" 2>/dev/null; then
 		fi
 		ok "SHA-256 confere com o publicado na release"
 	else
-		warn "o AppImage não consta em SHA256SUMS.txt desta release; verificação ignorada"
+		die "o AppImage não consta em SHA256SUMS.txt. A instalação permanece intacta."
 	fi
 else
-	warn "SHA256SUMS.txt indisponível nesta release; verificação ignorada"
+	die "SHA256SUMS.txt indisponível. A instalação permanece intacta."
 fi
 
 # ── Instalação (atômica, com backup) ─────────────────────────────────────────
@@ -275,7 +275,7 @@ done
 
 if [ -z "$ICON_SOURCE" ] && [ -d "$ICON_DIR" ]; then
 	EXTRACT_ICONS="$(mktemp -d)"
-	if ( cd "$EXTRACT_ICONS" && "$APPIMAGE_PATH" --appimage-extract 'usr/share/icons/*' >/dev/null 2>&1 ); then
+	if ( cd "$EXTRACT_ICONS" && "$INSTALL_BIN" --appimage-extract 'usr/share/icons/*' >/dev/null 2>&1 ); then
 		ICON_SOURCE="${EXTRACT_ICONS}/squashfs-root/usr/share/icons/hicolor"
 	fi
 fi

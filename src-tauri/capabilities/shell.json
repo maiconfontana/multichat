@@ -1,0 +1,6 @@
+{
+  "identifier": "shell",
+  "description": "Comandos administrativos disponíveis somente na interface empacotada",
+  "webviews": ["shell"],
+  "permissions": ["allow-control", "allow-assistant", "allow-update", "allow-atp-login"]
+}

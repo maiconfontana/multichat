@@ -7,7 +7,7 @@ Versões anteriores não recebem correções retroativas.
 
 | Versão | Suporte |
 |---|---|
-| 1.5.x (mais recente) | ✅ |
+| Última versão publicada | ✅ |
 | `main` (desenvolvimento) | ✅ |
 | anteriores | ❌ |
 
@@ -40,11 +40,11 @@ o envio de segredos reais por qualquer canal é considerado um incidente do lado
 
 **Dentro do escopo:**
 
-- Processo principal e preloads do Electron (`src/main.js`, `src/*-preload.js`);
-- Isolamento entre contas e entre janelas (`contextIsolation`, `sandbox`, `nodeIntegration`);
-- Validação de IPC entre renderer e processo principal;
-- Injeção de conteúdo nos serviços web (WhatsApp, Teams, Telegram, Discord, Slack);
-- Armazenamento local de configurações e da chave de API do assistente (`safeStorage`);
+- Aplicativo Rust, interface local e scripts de integração (`src-tauri/src/`, `ui/` e `src/whatsapp-assistant-adapter.js`);
+- Isolamento de perfis, navegação, permissões e limites das WebViews (`src-tauri/capabilities/`);
+- Validação da origem e dos argumentos dos comandos Tauri;
+- Injeção de conteúdo nos serviços web (WhatsApp, Teams, Telegram, Discord, Slack, ATP Suite);
+- Importação da versão anterior, exclusão de perfis, persistência das configurações e cofre de credenciais;
 - Fluxo de build, empacotamento e publicação de releases.
 
 **Fora do escopo:**

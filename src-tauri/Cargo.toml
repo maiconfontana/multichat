@@ -1,0 +1,52 @@
+[package]
+name = "multichat"
+version = "2.0.0"
+edition = "2021"
+rust-version = "1.92"
+license = "MIT"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.1", features = ["tray-icon", "unstable", "image-png"] }
+tauri-plugin-deep-link = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2.8.1"
+tauri-plugin-updater = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = { version = "2", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+tokio = { version = "1", features = ["time", "sync", "rt", "macros"] }
+base64 = "0.22"
+tempfile = "3"
+open = "5"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+semver = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+plist = "1"
+cookie = "0.18"
+getrandom = "0.4"
+sha2 = "0.11"
+block2 = "0.6"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSURL", "NSString", "NSError"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSView"] }
+objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "objc2-app-kit", "WKWebView"] }
+objc2-authentication-services = { version = "0.3", default-features = false, features = ["std", "ASFoundation", "ASWebAuthenticationSession", "block2"] }
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39.1"
+windows-core = "0.62.2"
+keyring = { version = "3", features = ["windows-native"] }
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "3.1", features = ["v2_40"] }
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
+
+[profile.release]
+strip = true
+
+[features]
+native-qa = []

@@ -1,312 +1,132 @@
-# MultiChat
+# MultiChat 2.0
 
-[![CI](https://github.com/maiconfontana/multichat/actions/workflows/ci.yml/badge.svg)](https://github.com/maiconfontana/multichat/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/maiconfontana/multichat)](https://github.com/maiconfontana/multichat/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
+O MultiChat reúne WhatsApp Web, Microsoft Teams, Telegram, Discord, Slack, [ATP Suite](https://suite.atp.run/) e sites HTTPS em uma janela. Cada conta tem seu próprio perfil de navegação. O aplicativo usa **Rust e Tauri 2** com a WebView do sistema. A interface local usa HTML, CSS e JavaScript. Node.js participa apenas do desenvolvimento, dos testes e da distribuição.
 
-Cliente desktop **multi-conta** para mensageiros web, construído em [Electron](https://www.electron.dev/).
+[Versões publicadas](https://github.com/maiconfontana/multichat/releases) · [Relatar problema](https://github.com/maiconfontana/multichat/issues/new/choose) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md)
 
-Use WhatsApp, Microsoft Teams, Telegram, Discord, Slack (ou qualquer URL personalizada) em contas separadas dentro de um único aplicativo, com sidebar, notificações do sistema e contador de mensagens não lidas.
+## Instalação e migração
 
-> Projeto derivado de [whatsapp-electron](https://github.com/dagmoller/whatsapp-electron) (fork de [SingleBox](https://github.com/hmami252/whatsapp-desktop-app)).
-
-🌐 **Página do projeto e downloads:** <https://maiconfontana.github.io/multichat/>
-
----
-
-## Download
-
-Baixe o pacote da sua plataforma — nada de compilar:
-
-| Plataforma | Arquivo | Observação |
+| Sistema | Pacotes | Requisitos |
 |---|---|---|
-| **Windows** 10/11 (x64) | `MultiChat-<versão>-setup.exe` | Instalador NSIS. Sem assinatura de código: o SmartScreen pede confirmação em *Mais informações → Executar assim mesmo* |
-| **Windows** (portátil) | `MultiChat-<versão>-win-x64.zip` | Descompacte e execute; nada é instalado |
-| **macOS** Apple Silicon | `MultiChat-<versão>-mac-arm64.dmg` | Veja [macOS: primeira abertura](#macos-primeira-abertura) |
-| **macOS** Intel | `MultiChat-<versão>-mac-x64.dmg` | idem |
-| **Linux** (x64) | `MultiChat-<versão>.AppImage` | `chmod +x` e execute |
-| **Linux** (x64) | `multichat-<versão>.tar.xz` | Mesma build descompactada |
+| macOS 14 ou superior | DMG e ZIP para Apple Silicon e Intel | WebKit do sistema. O isolamento persistente por conta usa identificadores de armazenamento do macOS 14. |
+| Windows x64 | Instalador NSIS e ZIP | WebView2 Runtime. Mantenha juntos todos os arquivos do ZIP. |
+| Linux x86-64 | DEB, AppImage e tar.xz | GTK 3, WebKitGTK 4.1 e plugins de mídia. Para salvar a chave do assistente, use um serviço Secret Service desbloqueado. |
 
-Os arquivos ficam na [página de releases](https://github.com/maiconfontana/multichat/releases)
-junto com `SHA256SUMS.txt`, para conferir a integridade do download:
+Confira a versão e o SHA-256 em `SHA256SUMS.txt`. O AppImage precisa de permissão de execução. Para o tar.xz, extraia o pacote e abra `squashfs-root/AppRun`. A disponibilidade dos pacotes depende da versão publicada.
 
-```bash
-sha256sum -c SHA256SUMS.txt   # Linux
-shasum -a 256 -c SHA256SUMS.txt   # macOS
-```
+### Vindo do MultiChat 1.x
 
-Ao instalar uma versão nova, instale por cima da anterior: contas e preferências são preservadas.
+1. Mantenha a versão anterior em outra pasta durante a transição. No Mac, abra o novo aplicativo sem substituir o antigo.
+2. Na tela inicial, antes de cadastrar uma conta, escolha **Importar contas da versão anterior** e confirme. O botão aparece quando há um `config.json` do MultiChat no diretório de configurações do sistema, a lista está vazia e a importação ainda não foi feita.
+3. Confira os nomes, a ordem, os avatares PNG compatíveis, notificações, hibernação, tema, bandeja, preferências de links e perfis de resposta. Abra cada conta e **faça login novamente**.
+4. Em **Preferências → Gateway e perfis de IA**, configure o endereço do provedor, modelo, cabeçalhos e chave se usar o assistente.
 
-### macOS: primeira abertura
+A importação lê o cadastro anterior e cria identificadores novos. Cookies, sessões do Chromium, credenciais e configurações de conexão do gateway ficam na versão anterior. Para voltar, feche a nova versão e abra a anterior. As alterações posteriores à importação ficam separadas. O cadastro da 2.0 fica em `com.maiconfontana.multichat.tauri/settings.json` dentro da pasta de configuração do sistema.
 
-As versões com assinatura **ad-hoc** não são notarizadas pela Apple e podem precisar dos passos abaixo. A partir da 1.7.1 essa assinatura evita que o macOS identifique o binário como “danificado” em condições normais. Na primeira execução:
+### Entrar no ATP Suite pelo navegador do Mac
 
-1. Clique com o botão direito no app → **Abrir** → **Abrir** (ou libere em *Ajustes do Sistema → Privacidade e Segurança → Abrir mesmo assim*).
-2. Se ainda aparecer “danificado”, remova a marca de quarentena:
+1. Selecione a conta **ATP Suite** e clique no ícone de chave **Entrar pelo navegador**, na lateral, acima de **…**.
+2. Permita que o macOS abra a autenticação. Confira a identidade mostrada pelo ATP Suite. Se for preciso entrar na Conta ATPlus, use **Entrar com chave de segurança** ou as credenciais salvas que o navegador oferecer.
+3. Confira o pedido de **MultiChat macOS** e clique em **Autorizar**. Se necessário, clique em **Voltar ao aplicativo**. Mantenha o mesmo perfil selecionado até a conclusão.
 
-   ```bash
-   xattr -dr com.apple.quarantine /Applications/MultiChat.app
-   ```
-
-A assinatura ad-hoc pode fazer o macOS pedir novamente permissões, como gravação de tela, após uma atualização. Versões assinadas com Developer ID e notarizadas usam uma identidade de desenvolvedor estável e não devem precisar desses passos de liberação.
-
-#### Configurar releases macOS com Developer ID
-
-O responsável pela conta deve ter uma assinatura ativa do Apple Developer Program e criar um certificado **Developer ID Application**, com a chave privada correspondente. Exporte-o como `.p12` protegido por senha. No repositório GitHub, em **Settings → Secrets and variables → Actions**, configure os secrets abaixo:
-
-| Secret | Valor |
-| --- | --- |
-| `MACOS_CSC_LINK` | Conteúdo do `.p12` codificado em base64, incluindo a chave privada |
-| `MACOS_CSC_KEY_PASSWORD` | Senha do arquivo `.p12` |
-| `MACOS_APPLE_ID` | E-mail da conta Apple autorizada a notarizar |
-| `MACOS_APP_SPECIFIC_PASSWORD` | Senha específica de app gerada para essa conta Apple |
-| `MACOS_APPLE_TEAM_ID` | Identificador da equipe Apple Developer |
-
-Depois, crie a variável de repositório `MACOS_DEVELOPER_ID` com valor `true`. A release passará a exigir todas as credenciais, assinar com Developer ID e notarizar os aplicativos Intel e Apple Silicon. O workflow valida o certificado, a equipe e a notarização antes de publicar. Sem essa variável, permanece o processo ad-hoc anterior. Mantenha o certificado e as senhas apenas nos secrets; não os adicione ao repositório.
-
-A primeira versão com a nova assinatura pode exigir que a permissão de gravação de tela seja concedida novamente. Teste a captura e a preservação da permissão em uma atualização posterior: a assinatura estável não elimina outras possíveis causas de falha na captura.
-
-## Atualizações
-
-O app verifica a versão publicada no GitHub — a checagem é silenciosa, alguns segundos após abrir, e só
-incomoda quando existe versão mais nova. A notificação **Há uma nova versão disponível** abre o changelog
-ou baixa o instalador (SHA-256) e reinicia o app empacotado. Nada instala sem o seu clique.
-
-- **Automaticamente:** ao iniciar (consulta à API de releases, 8 s de timeout, falha silenciosa).
-- **Manualmente:** menu **Ajuda → Verificar atualizações…**, que mostra também quando você já está na versão mais recente.
-- **Menu Ajuda:** atalhos para a página do projeto, a página de downloads e o formulário de issues.
-
-A comparação de versões (`src/update-check.js`) é um módulo puro, coberto por testes em
-`test/update-check.test.js`.
-
-### Atualizar a instalação local (Linux)
-
-Se você instalou o MultiChat em `~/.local/bin/multichat`, o script `update-local.sh`
-baixa a última release, **confere o SHA-256** contra o `SHA256SUMS.txt` publicado e troca
-o binário de forma atômica, guardando backup da versão anterior:
-
-```bash
-./update-local.sh              # verifica e atualiza
-./update-local.sh --check      # só informa se há versão nova (exit 10 quando há)
-./update-local.sh --yes        # sem confirmação (para scripts/cron)
-./update-local.sh --rollback   # volta para o backup mais recente
-```
-
-Sem escolher nada, ele usa a release mais recente; `--version 1.6.0` fixa uma versão.
-Também disponível como `npm run update:local`.
-
-## Compilar localmente (sem baixar o instalador)
-
-Compilar na própria máquina gera um binário que **não carrega a marca de origem do
-download**, então ele abre sem o aviso do SmartScreen (Windows) e sem a quarentena
-do Gatekeeper (macOS) — é a alternativa a assinar o aplicativo.
-
-O custo é o download das dependências e do Electron (~1,3 GB) e alguns minutos de build:
-
-```bash
-./build-local.sh          # Linux e macOS: instala deps e gera o pacote da plataforma
-./build-local.sh --dir    # só empacota, sem instalador (mais rápido)
-npm run build:local       # equivalente
-```
-
-No Windows, use o PowerShell (`.\build-local.ps1`; veja o cabeçalho do arquivo para as
-opções). Os dois scripts checam a versão do Node antes de começar.
-
-> Isto é um caminho **opcional** para quem prefere não liberar manualmente um app
-> baixado. Para a maioria dos casos, o pacote pronto da página de downloads é mais
-> simples e mais rápido.
-
----
-
-## Funcionalidades
-
-- **Multi-conta**: várias contas do mesmo serviço ou de serviços diferentes, cada uma com seu próprio perfil de navegação (login isolado por conta)
-- **Logo da conta**: na criação e na edição dá para enviar uma imagem que entra na moldura redonda da sidebar
-- **Equilíbrio entre conexão e memória**: contas são criadas sob demanda (lazy-load), continuam ativas em segundo plano e só são suspensas após 60 minutos sem uso, devolvendo memória sem perder o login; o prazo é configurável; dá para hibernar todas, inclusive a última visível
-- **Sidebar recolhível**: alterne entre a lista expandida (280px) e o modo compacto apenas com ícones (72px) — o estado é persistido entre inicializações
-- **Atalhos por conta**: `Ctrl`/`⌘` + `1`…`9` alterna direto para a conta naquela posição da sidebar; mantenha o modificador pressionado e os números aparecem sobre os avatares, para não ter que decorar a ordem
-- **Notificações desktop** com título da conta e clique para focar a conversa; pode ser ligado/desligado por conta
-- **Contador de não lidas** por conta, refletido na sidebar, na bandeja (tray) e, no Mac, no badge nativo do Dock (até 99+)
-- **Tray** (bandeja do sistema): minimizar/retornar para a bandeja em vez de fechar
-- **Compartilhamento de tela** no WhatsApp Web, com seletor próprio de telas/janelas
-- **Assistente contextual para WhatsApp**: lê somente as mensagens visíveis, gera um rascunho pela OpenAI e o insere no campo de edição para revisão e envio manual; não envia mensagens automaticamente
-- **Correção ortográfica** (en-US, pt-BR)
-- **Deeplinks**: `whatsapp://`, `wa.me`, `msteams://` / `ms-teams://` e links de reunião do Teams abrem no MultiChat; se houver mais de uma conta do mesmo tipo, o app pergunta qual usar
-- **Funciona offline na interface**: os recursos da interface (Bootstrap e ícones) são carregados localmente, sem CDN
-
-## Requisitos
-
-| Item | Versão mínima |
-|---|---|
-| Node.js | v24 |
-| npm | (vem com o Node) |
-| git | qualquer recente |
-
-Plataformas suportadas: **Linux**, **Windows** e **macOS** (Intel e Apple Silicon).
-
-## Instalação (executar do código-fonte)
-
-```bash
-# 1. Clone o repositório
-git clone https://github.com/maiconfontana/multichat.git
-
-# 2. Entre no diretório
-cd multichat
-
-# 3. Instale as dependências
-npm install
-
-# 4. Inicie o app
-npm run start
-```
-
-### Opções de linha de comando
-
-| Flag | Efeito |
-|---|---|
-| `--start-in-tray` | Inicia direto na bandeja, sem mostrar a janela |
-| `--disable-gpu` | Desabilita aceleração de hardware (útil em terminais/remotos) |
-| `--spell-lang=xx-XX` | Idioma adicional da correção ortográfica (ex.: `--spell-lang=es-ES`) |
-| `--whats-new-preview` | Abre o popup de novidades com todo o histórico de `src/whats-new.json` e não grava nada no estado do app (para revisar conteúdo antes de publicar) |
-| `--whats-new-reset` | Simula ter acabado de atualizar: esquece a versão vista e abre o popup no fluxo normal |
-
-A hibernação (descarregar da RAM uma conta fora de foco) é configurável por conta em **Editar conta**. O padrão é 60 minutos; desligar o interruptor mantém aquela conta sempre carregada. No menu de contexto (botão direito) dá para **Hibernar agora**, na hora — se for a conta visível, o MultiChat troca para outra antes de descarregar. A variável de ambiente `MULTICHAT_SUSPEND_MINUTES` ainda vale como padrão das contas que nunca foram ajustadas (`0` = nunca hibernar, máximo `1440`). Quanto maior o prazo e o número de contas abertas, maior o uso de RAM.
-
-Exemplo:
-
-```bash
-MULTICHAT_SUSPEND_MINUTES=120 npm run start -- --start-in-tray --disable-gpu
-```
+O fluxo usa o login nativo do ATP Suite com SSO e PKCE. O MultiChat recebe uma sessão própria para esse perfil. A senha e a chave privada ficam com o navegador e o autenticador. Se o perfil já estiver conectado, saia pelo próprio ATP Suite ou crie outra conta no MultiChat. No Windows e no Linux, use a entrada oferecida pelo site dentro do aplicativo.
 
 ## Uso
 
-1. Ao abrir, a primeira conta padrão (WhatsApp) já está carregada.
-2. **Adicionar conta**: clique no **＋** no topo da sidebar, escolha o tipo de serviço (WhatsApp, Teams, Telegram, Discord, Slack ou URL personalizada) e dê um nome. Com a sidebar recolhida, o formulário abre ao lado, como o menu de contexto.
-3. **Alternar de conta**: clique no avatar na sidebar, use `Ctrl`/`⌘` + `1`…`9` para ir direto à conta naquela posição (a numeração segue a ordem da sidebar, então arrastar uma conta renumera todas), ou `Ctrl+Tab` / `Ctrl+Shift+Tab` para percorrer na ordem. Mantenha `Ctrl`/`⌘` pressionado e os números aparecem sobre os avatares — emende no próximo número sem soltar a tecla. A conta é carregada na primeira vez que for aberta.
-4. **Recolher/expandir sidebar**: clique no botão de **painel** no topo da sidebar. No modo recolhido, o contador de não lidas aparece como badge sobre o avatar.
-5. **Editar/remover conta**: passe o mouse sobre o item e use os botões de lápis e lixeira (ou botão direito no ícone). Com a sidebar recolhida, editar e remover abrem ao lado, como o menu de contexto. O menu também hiberna a conta na hora. Em **Editar conta** dá para ligar/desligar a hibernação automática e o tempo de inatividade. A remoção apaga o login daquela conta.
-6. **Notificações**: o botão de sino por conta liga/desliga as notificações do sistema.
-7. **Assistente contextual**: numa conta WhatsApp, abra em **Exibir → Assistente contextual** (`Ctrl/Cmd+Shift+A`), configure um gateway compatível com OpenAI (Responses API ou Chat Completions), a chave e os perfis de agente. A chave é criptografada pelo `safeStorage` do Electron; testar uma chave digitada não a salva, e com o campo vazio o teste usa a chave já salva. Pesquisa web só é habilitada para gateway marcado como capaz e no modo Responses API. Confira o rascunho antes de inseri-lo; o envio permanece sempre manual. Teams e outros serviços ainda não são suportados.
-8. **Minimizar para a bandeja**: o botão fechar (X) esconde a janela; o ícone na bandeja mostra/oculta.
+- Escolha um serviço ou **Adicionar conta**. Para acessar o ATP Suite, selecione **ATP Suite** e salve a conta. O aplicativo abre `https://suite.atp.run/` automaticamente. Clique com o botão direito na conta para editar, silenciar, hibernar ou excluir. Arraste para mudar a ordem. A exclusão remove o perfil local e não apaga a conta no provedor.
+- A conta ocupa toda a altura da janela. As ações da conta ficam na lateral. Com a barra recolhida, abra **…** para recarregar ou silenciar.
+- Ao reiniciar, só a última conta ativa é reaberta. A hibernação descarrega perfis em segundo plano após 60 minutos por padrão. Ajuste por conta ou defina `MULTICHAT_SUSPEND_MINUTES` entre 0 e 1440 para novos cadastros. Zero desativa o prazo. A captura de mídia detectada impede a hibernação.
+- Com a lateral recolhida e sem painéis ou avisos, a interface local ocupa apenas a largura da barra. A página do serviço usa o restante da janela. Para contar mensagens, o MultiChat acompanha o título da página e, quando necessário no WhatsApp, a lista de conversas. O recebimento de avisos é independente dessa contagem.
+- No **macOS** e no **Windows**, o MultiChat verifica a cada 10 segundos quais contas passaram ao menos 15 segundos em segundo plano. Isso inclui a conta selecionada quando a janela está minimizada ou na bandeja. A economia preserva a sessão, o prazo de hibernação e os avisos configurados. A conta selecionada continua protegida contra hibernação automática mesmo na bandeja. Contas com captura detectada ficam de fora da redução de memória.
+- **macOS** libera a área de desenho do WebKit e a recoloca ao voltar. O aplicativo pede ao [WebKit](https://raw.githubusercontent.com/WebKit/WebKit/main/Source/WebKit/UIProcess/API/Cocoa/WKPreferences.h) que limite a atividade das páginas ociosas em segundo plano onde houver suporte. Em compilações locais, o macOS pode pedir acesso ao item “MultiChat WebCrypto Master Key” no chaveiro ao abrir o WhatsApp. O diálogo pertence ao sistema. A página pode esperar pela resposta antes de exibir as conversas.
+- **Windows** informa ao [WebView2 quando a janela fica oculta](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/icorewebview2controller#put_isvisible), pede o [nível de memória baixo](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/icorewebview2_19) e restaura o normal ao voltar. O aplicativo não solicita suspensão. A resposta do motor é adaptativa e a volta pode levar mais tempo. Versões sem essa API seguem com o comportamento padrão.
+- **Linux** usa renderização por software apenas na interface local. Mantém a política de aceleração dos serviços, usa o [cache moderado do WebKitGTK](https://webkitgtk.org/reference/webkit2gtk/stable/enum.CacheModel.html) por perfil e desativa o cache de páginas completas de navegações anteriores. Voltar pelo histórico pode carregar o documento de novo. A troca entre contas abertas preserva a página atual.
+- Contas hibernadas deixam de processar eventos da página. Contadores, notificações e cliques dependem do que o serviço expõe e das permissões do sistema. Eventos gerados inteiramente em um service worker podem ter comportamento diferente.
+- Câmera, microfone, compartilhamento de tela e correção de texto dependem do site, do sistema e do motor web. A versão 2 usa os controles de captura do sistema quando disponíveis. A compatibilidade com login corporativo e chamadas precisa ser verificada no ambiente de uso.
+- Os esquemas `whatsapp://`, `msteams://` e `ms-teams://` estão declarados nos pacotes. Quando o aplicativo recebe um link e há várias contas compatíveis, é possível memorizar a escolha. A associação externa depende da instalação e do sistema.
 
-## Testes e verificação
+| Atalho | Ação |
+|---|---|
+| Ctrl ou ⌘ + N | Adicionar conta |
+| Ctrl ou ⌘ + 1 até 9 | Ativar conta pela posição |
+| Ctrl + Tab ou Ctrl + Shift + Tab | Próxima ou anterior |
+| Ctrl ou ⌘ + R | Recarregar |
+| Ctrl ou ⌘ + B | Recolher ou expandir a barra |
+| Ctrl ou ⌘ + Shift + A | Assistente do WhatsApp |
 
-```bash
-npm test      # testes unitários, inclusive adaptador WhatsApp com DOM fake
-npm run check # valida sintaxe dos processos principal, preloads e scripts
+Use `--start-in-tray` com a bandeja ativa. As opções `--whats-new-preview` e `--whats-new-reset` abrem as novidades. Para sair com a bandeja ativa, use **Encerrar**.
+
+## Assistente do WhatsApp
+
+Ao pedir uma sugestão, você envia ao gateway configurado o título da conversa, até 30 mensagens visíveis, as instruções do perfil e o pedido. Use um provedor de confiança, com API compatível com Responses ou Chat Completions. A busca web exige Responses e suporte do gateway. O rascunho pode ser copiado ou inserido na conversa de origem. Revise e envie manualmente.
+
+A chave fica no cofre de credenciais do sistema. Os demais campos de configuração, inclusive instruções e cabeçalhos adicionais, são locais e legíveis. Não escreva segredos nesses campos. Alterar o endereço do gateway exige informar novamente a chave. São aceitos endereços HTTPS e HTTP em loopback para serviços locais.
+
+## Desenvolvimento
+
+Use Rust estável a partir de 1.92 com Rustfmt e Clippy, Node.js 24, npm e os [pré-requisitos do Tauri](https://v2.tauri.app/start/prerequisites/) do sistema. Instale as ferramentas do Xcode no Mac e as ferramentas C++ do MSVC e WebView2 no Windows. Em Debian ou Ubuntu com WebKitGTK 4.1, instale também as dependências de compilação e de mídia.
+
+```sh
+sudo apt-get install build-essential pkg-config libwebkit2gtk-4.1-dev \
+  libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev libdbus-1-dev \
+  patchelf gstreamer1.0-plugins-good gstreamer1.0-plugins-bad
 ```
 
-### Popup de novidades da versão
-
-Toda versão publicada ganha um popup "Novidades" na primeira abertura depois de atualizar. O
-conteúdo é curado à mão em `src/whats-new.json` (não vai para a tela o corpo cru da release ou os
-commits): título curto, texto explicativo, até 3 bullets e, opcionalmente, uma demonstração de
-atalho com `keys` + `demo: "modifier"`.
-
-Para ver como ficou **antes** de commitar:
-
-```bash
-npm run whats-new:preview   # ou: npm start -- --whats-new-preview
+```sh
+npm ci
+npm start
 ```
 
-Isso abre o popup com o histórico inteiro do JSON e não mexe no que já foi marcado como visto.
-Para reproduzir o fluxo real (como quem acabou de atualizar):
+| Comando | O que verifica |
+|---|---|
+| `npm run check` | Sintaxe, notas de versão, formatação Rust e Clippy |
+| `npm test` | Testes JavaScript e Rust com dependências travadas |
+| `npx playwright install chromium webkit` e `npm run test:ui` | Interface e adaptadores em dois motores com comandos simulados |
+| `npm run test:native` | Aplicativo Tauri com duas contas temporárias, bandeja, uso de memória, avisos simulados, 12 trocas de conta, perfis isolados, reinício, hibernação, exclusão e gateway local |
+| `npm run test:native -- --sites` | Acrescenta a abertura das seis páginas públicas de login, sem credenciais |
+| `node scripts/ram-webview.js` | Após o teste nativo no Linux, compara o cache padrão com o otimizado em duas rodadas de ordem alternada e imprime a memória proporcional (PSS) em CSV |
+| `node scripts/ram-webview.js --soak` | Acompanha dois perfis de teste por três minutos, alternando a cada 30 segundos e verificando avisos em segundo plano. Rode após o teste nativo no Windows ou Linux. No Mac, gere o pacote de teste indicado abaixo. A execução manual do fluxo CI imprime as amostras em CSV nos três sistemas. |
+| `python3 scripts/medir-macos.py --amostras 241 --intervalo 5` | Acompanha o aplicativo local de `dist` e seus auxiliares por cerca de 20 minutos, com saída em CSV e sem coletar conteúdo de conversas |
+| `python3 -B -m unittest discover -s test -p 'test_*.py'` | Verifica a identificação dos processos, a soma de memória e as medianas do coletor do Mac, inclusive ao atravessar a meia-noite ou um intervalo sem dados |
+| `npm run whats-new:check` | Notas da versão corrente |
 
-```bash
-npm start -- --whats-new-reset
+O teste nativo precisa de sessão gráfica e deve rodar uma vez por vez. No Linux sem monitor, use `WEBKIT_DISABLE_DMABUF_RENDERER=1 dbus-run-session -- xvfb-run -a npm run test:native`. Os testes sem `--sites` usam dados sintéticos. A sondagem dos serviços depende de rede e pode falhar quando o site altera sua tela de entrada.
+
+O teste de três minutos registra o processo principal e a soma da árvore do aplicativo. No Linux lê a PSS de cada processo em `/proc`. No Windows usa `WorkingSetSize` de [Win32_Process](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-process). A [memória residente](https://learn.microsoft.com/en-us/windows/win32/procthread/process-working-set) pode contar páginas compartilhadas mais de uma vez. Compare execuções na mesma plataforma e com a mesma carga. O teste verifica a continuidade das duas contas e a coleta dos contadores, sem impor um limite absoluto de RAM.
+
+No Mac, gere o aplicativo de teste em um pacote separado para isolar os processos auxiliares. O ensaio inicializa contas descartáveis e usa apenas páginas locais.
+
+```sh
+APPLE_SIGNING_IDENTITY="-" npm run tauri -- build --debug --bundles app --features native-qa \
+  --config '{"identifier":"com.maiconfontana.multichat.qa","productName":"MultiChatQA"}'
+node scripts/ram-webview.js --soak
 ```
 
-Ao preparar uma release nova:
+Para comparar o consumo no Mac, confirme antes que as duas páginas terminaram de carregar. Comece a coleta com a mesma conta em primeiro plano nas duas versões. O coletor soma `ri_phys_footprint` do processo e dos auxiliares do aplicativo, incluindo memória comprimida. Os valores têm definição diferente da PSS no Linux ou da memória residente no Windows. Em uma máquina virtual com emulação de outra arquitetura, os processos também incluem o custo do emulador.
 
-```bash
-npm run whats-new -- 1.8.0      # rascunho a partir dos commits (feat/fix/perf)
-npm run whats-new -- --check    # falha se a versão do package.json não tiver entrada
+Para acompanhar uma sessão de `dist/MultiChat.app` por cerca de oito horas, use o comando abaixo. O resumo é atualizado a cada leitura. O coletor respeita o repouso do Mac e a hibernação individual. Registre quando alguma conta hibernar ou a atividade mudar para interpretar a série. Uma nova execução do aplicativo exige iniciar outra coleta.
+
+```sh
+python3 scripts/medir-macos.py --amostras 961 --intervalo 30 --resumo resumo-mac.md > ram-mac.csv
 ```
 
-O rascunho nasce com `"draft": true` e títulos técnicos — reescreva em linguagem de produto e
-remova o campo. `npm run whats-new:check` roda no CI e no job de release: é o que impede taguear
-uma versão sem popup (ou com changelog técnico vazando para o usuário final).
+### Organização
 
-## Build (distributíveis)
+- `src-tauri/src/` contém o ciclo de vida, menus, perfis, persistência, filtros de links, assistente e atualizações. A criação de várias WebViews na mesma janela usa a funcionalidade `unstable` do Tauri. Mantenha o `Cargo.lock` nos testes.
+- `src-tauri/capabilities/` separa a interface local das páginas externas. O aplicativo identifica o remetente pelo rótulo da WebView. A página de uma conta só pode reportar eventos próprios.
+- `ui/` contém a interface empacotada. `src-tauri/src/bridge.js` observa eventos dos mensageiros. `src/whatsapp-assistant-adapter.js` lê o contexto e insere rascunhos sob comando.
+- `test/`, `e2e/` e `src-tauri/src/tests.rs` contêm os cenários de validação. O executor em `qa.rs` só é incluído na compilação de depuração com `native-qa`.
 
-Gera pacotes com [electron-builder](https://www.electron.build):
+## Empacotamento e atualizações
 
-```bash
-npm run pack          # apenas empacota (sem instalador)
-npm run dist:linux    # AppImage e tar.xz (Linux x64)
-npm run dist:windows  # instalador NSIS + zip (Windows x64)
-npm run dist:mac      # dmg + zip (macOS Intel e Apple Silicon)
-npm run dist          # alvo padrão da plataforma atual
-npm run icons         # regenera os ícones (inclui icon.ico p/ Windows)
-```
+`npm run pack` gera o executável e `npm run dist` gera os pacotes do sistema em `src-tauri/target/release/bundle/`. Os scripts `./build-local.sh` e `.\build-local.ps1` instalam dependências, verificam, testam e compilam. Para gerar os arquivos padronizados de `dist/`, execute `node scripts/release.js <target>` no sistema correspondente. Os destinos estão em [release.yml](.github/workflows/release.yml).
 
-Os pacotes saem na pasta `dist/`.
+Use `npm run bump -- patch`, edite `src/whats-new.json` e valide com `npm run whats-new:check`. Uma tag `vX.Y.Z` compatível dispara a publicação após os testes. A execução manual do workflow gera artefatos sem publicar a versão.
 
-> **Release automática**: tags no formato `v*.*.*` disparam o workflow
-> [.github/workflows/release.yml](.github/workflows/release.yml), que builda
-> Linux, Windows e macOS em runners separados, gera `SHA256SUMS.txt` e publica
-> um GitHub Release com todos os artefatos:
->
-> ```bash
-> npm run bump minor                     # sobe a versão em package.json + src/constants.js
-> npm test                               # confirma, inclusive a sincronia das versões
-> git commit -am "chore: release 1.6.0"
-> git tag v1.6.0
-> git push origin main --follow-tags
-> ```
+- Sem chave de atualização, o app consulta a última versão no GitHub e oferece abrir a página de downloads. No Linux, `./update-local.sh --check` verifica a instalação AppImage em `~/.local/bin/multichat`.
+- Para atualização integrada, configure a variável `MULTICHAT_UPDATER_PUBKEY` e os segredos `TAURI_SIGNING_PRIVATE_KEY` e `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. O fluxo gera as assinaturas e `latest.json`. A instalação pede confirmação e usa o [atualizador do Tauri](https://v2.tauri.app/plugin/updater/).
+- No macOS, a assinatura local ad hoc não inclui notarização. Para publicar com Developer ID, defina `MACOS_DEVELOPER_ID=true` e forneça `MACOS_CSC_LINK` com o certificado em base64, `MACOS_CSC_KEY_PASSWORD`, `MACOS_APPLE_ID`, `MACOS_APPLE_APP_SPECIFIC_PASSWORD` e `MACOS_APPLE_TEAM_ID` nas configurações do repositório.
 
-> **Página pública**: `docs/` é publicado no GitHub Pages por
-> [.github/workflows/pages.yml](.github/workflows/pages.yml) em
-> <https://maiconfontana.github.io/multichat/>. A página lista os downloads
-> consultando a última release em tempo de execução, então publicar uma versão
-> nova não exige republicar o site.
+## Licença e origem
 
-## Estrutura do projeto
-
-```
-├── src/
-│   ├── main.js               # processo principal (janela, sidebar, contas, tray, lazy-load)
-│   ├── constants.js          # nome do app, serviços suportados, eventos IPC
-│   ├── resource-policy.js    # política configurável de suspensão de contas
-│   ├── update-check.js       # comparação de versão e consulta de releases (sem Electron)
-│   ├── account-shortcuts.js  # numeração dos atalhos ⌘/Ctrl+1…9 e aviso do modificador (sem Electron)
-│   ├── assistant.html/js     # painel lateral do assistente contextual
-│   ├── assistant-preload.js  # ponte IPC isolada do painel
-│   ├── assistant-core.js     # validação e montagem do contexto
-│   ├── openai-client.js      # cliente da Responses API
-│   ├── whatsapp-assistant-adapter.js # leitura/inserção via DOM do WhatsApp
-│   ├── preload.js            # ponte IPC da sidebar
-│   ├── whatsapp-preload.js   # injeção no WhatsApp Web (não lidas, notificações)
-│   ├── messenger-preload.js  # injeção genérica nos demais serviços
-│   ├── accounts.html         # UI da sidebar (bootstrap)
-│   ├── accounts.js           # lógica da sidebar
-│   ├── screenshare.html      # seletor de compartilhamento de tela (janela própria)
-│   ├── screenshare-preload.js# ponte IPC do seletor
-│   └── vendor/               # bootstrap + ícones servidos localmente (sem CDN)
-├── assets/                   # ícones do app (png + ico)
-├── docs/                     # página pública publicada no GitHub Pages
-├── scripts/gen-icon.js       # gera derivados do ícone a partir do PNG mestre
-└── package.json              # metadata + config do electron-builder
-```
-
-## Contribuindo
-
-Contribuições são muito bem-vindas — código, documentação, tradução ou apenas um relato de bug.
-
-- Leia o [**guia de contribuição**](CONTRIBUTING.md) antes de abrir um pull request: ele traz o
-  padrão de commits ([Conventional Commits](https://www.conventionalcommits.org/pt-br/)),
-  o fluxo de branches, o que é esperado de um PR e o que está fora do escopo do projeto.
-- [Abra uma issue](https://github.com/maiconfontana/multichat/issues/new/choose) para bugs e sugestões.
-- O projeto segue o [Contributor Covenant 2.1](CODE_OF_CONDUCT.md).
-
-### Segurança
-
-**Não relate vulnerabilidades em issues públicas.** Use o canal privado
-(*Report a vulnerability* na aba Security) descrito na [Política de Segurança](SECURITY.md).
-
-## Licença
-
-[MIT](LICENSE). Projeto derivado de [whatsapp-electron](https://github.com/dagmoller/whatsapp-electron)
-(fork de [SingleBox](https://github.com/hmami252/whatsapp-desktop-app)) — os créditos de autoria
-dos projetos originais são mantidos.
+[MIT](LICENSE). Derivado de [whatsapp-electron](https://github.com/dagmoller/whatsapp-electron), fork de [SingleBox](https://github.com/hmami252/whatsapp-desktop-app). Os créditos dos projetos originais permanecem. As marcas e os serviços pertencem aos respectivos fornecedores.

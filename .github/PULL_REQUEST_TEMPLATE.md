@@ -28,7 +28,7 @@ npm test
 
 - [ ] `npm run check` passa
 - [ ] `npm test` passa
-- [ ] Testei a interface gráfica (se a mudança afeta a UI)
+- [ ] Testei a interface com `npm run test:ui` e o app com `npm run test:native` quando aplicável
 
 ## Plataformas verificadas
 
@@ -41,10 +41,10 @@ npm test
 ## Checklist
 
 - [ ] A mudança resolve **um** problema e o escopo está descrito acima
-- [ ] Código novo relevante tem teste em `test/` (runner nativo `node --test`, sem framework novo)
+- [ ] Código novo relevante tem testes em Rust, Node, Playwright ou na aplicação nativa
 - [ ] O `README.md` foi atualizado se a mudança afeta uso, flags ou estrutura de arquivos
 - [ ] Nenhum segredo, chave de API, `.env` ou dado pessoal no diff
-- [ ] O isolamento de contexto (`contextIsolation`, `sandbox`, `nodeIntegration`) segue intacto
+- [ ] Preservei o isolamento dos perfis e a separação entre comandos locais e páginas remotas
 - [ ] Nenhum recurso de interface passou a ser carregado por CDN
 - [ ] Dependências novas foram justificadas abaixo
 

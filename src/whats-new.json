@@ -2,6 +2,37 @@
 	"schema": 1,
 	"releases": [
 		{
+			"version": "2.0.0",
+			"date": "2026-12-25",
+			"title": "MultiChat 2.0",
+			"highlights": [
+				{
+					"id": "atp-suite",
+					"icon": "bi-window",
+					"title": "ATP Suite na lista de serviços",
+					"body": "Escolha ATP Suite para abrir suite.atp.run. Os controles de conta agora ficam na barra lateral e o site usa toda a altura da janela."
+				},
+				{
+					"id": "perfis-tauri",
+					"icon": "bi-window-stack",
+					"title": "Um perfil para cada conta",
+					"body": "A nova versão usa o navegador do sistema. Importe os cadastros na tela inicial e entre novamente nos serviços. A instalação anterior continua com os dados originais."
+				},
+				{
+					"id": "hibernar",
+					"icon": "bi-cloud-moon",
+					"title": "Hiberne as contas em segundo plano",
+					"body": "Defina o prazo de cada conta ou coloque todas em repouso. Contas com captura de mídia detectada ficam abertas."
+				},
+				{
+					"id": "assistente",
+					"icon": "bi-stars",
+					"title": "Sugestões no WhatsApp",
+					"body": "Configure o gateway em Preferências. Antes de inserir o rascunho, o assistente confere se você continua na mesma conversa."
+				}
+			]
+		},
+		{
 			"version": "1.9.2",
 			"date": "2026-12-04",
 			"title": "Novidades da 1.9.2",
@@ -71,7 +102,12 @@
 						"Funciona de qualquer conversa, sem clicar na barra lateral",
 						"A ordem dos números é a ordem da barra lateral"
 					],
-					"keys": ["1", "2", "3", "9"],
+					"keys": [
+						"1",
+						"2",
+						"3",
+						"9"
+					],
 					"demo": "modifier"
 				}
 			]
