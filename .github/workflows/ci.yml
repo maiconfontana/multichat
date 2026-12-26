@@ -1,49 +1,59 @@
 name: CI
-
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
+  workflow_call:
 permissions:
   contents: read
-
 jobs:
   test:
     name: Testes (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
     steps:
-      - name: Checkout do repositório
-        uses: actions/checkout@v4
-
-      - name: Configurar Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '24.11.1'
-          cache: 'npm'
-
-      - name: Instalar dependências
-        run: npm ci
-
-      - name: Validar sintaxe dos processos principal e preloads
-        run: npm run check
-
-      - name: Rodar testes unitários
-        run: npm test
-
-      # Popup de novidades: impede taguear uma versão sem entrada no
-      # src/whats-new.json (ou com o rascunho de commits ainda marcado como
-      # draft). É o mesmo papel do teste que trava a divergência de versão.
-      - name: Conferir novidades da versão
-        run: npm run whats-new:check
+          node-version: '24'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev libdbus-1-dev xvfb
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - if: runner.os == 'macOS'
+        run: python3 -B -m unittest discover -s test -p 'test_*.py'
+      - if: runner.os == 'Linux'
+        run: |
+          npx playwright install --with-deps chromium webkit
+          npm run test:ui
+          dbus-run-session -- xvfb-run -a npm run test:native
+        env:
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+      - if: runner.os != 'Linux'
+        run: npm run test:native
+      - if: github.event_name == 'workflow_dispatch' && runner.os == 'Linux'
+        run: dbus-run-session -- xvfb-run -a node scripts/ram-webview.js --soak
+        env:
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+      - if: runner.os == 'Windows' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v'))
+        run: node scripts/ram-webview.js --soak
+      - if: github.event_name == 'workflow_dispatch' && runner.os == 'macOS'
+        run: |
+          npm run tauri -- build --debug --bundles app --features native-qa --config '{"identifier":"com.maiconfontana.multichat.qa","productName":"MultiChatQA"}'
+          node scripts/ram-webview.js --soak
+        env:
+          APPLE_SIGNING_IDENTITY: "-"

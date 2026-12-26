@@ -7,14 +7,14 @@
 <link rel="canonical" href="https://maiconfontana.github.io/multichat/">
 
 <title>MultiChat — cada conta de mensageiro no seu próprio quadrante</title>
-<meta name="description" content="Cliente desktop multi-conta para WhatsApp, Teams, Telegram, Discord, Slack e URL personalizada. Cada conta com perfil isolado e notificação própria. Grátis, MIT, para Windows, macOS e Linux.">
+<meta name="description" content="Cliente desktop multi-conta para WhatsApp, Teams, Telegram, Discord, Slack, ATP Suite e URL personalizada. Cada conta com perfil isolado e notificação própria. Grátis, MIT, para Windows, macOS e Linux.">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MultiChat">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://maiconfontana.github.io/multichat/">
 <meta property="og:title" content="MultiChat — cada conta de mensageiro no seu próprio quadrante">
-<meta property="og:description" content="WhatsApp, Teams, Telegram, Discord e Slack em contas separadas dentro de um único app. Cada uma com perfil de navegação próprio, notificação própria e hibernação própria. Grátis e de código aberto.">
+<meta property="og:description" content="WhatsApp, Teams, Telegram, Discord, Slack e ATP Suite em contas separadas dentro de um único app. Cada uma com perfil de navegação próprio, notificação própria e hibernação própria. Grátis e de código aberto.">
 <meta property="og:image" content="https://maiconfontana.github.io/multichat/icon.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -422,8 +422,8 @@
 			<p class="tagline">
 				O MultiChat dá a <strong>cada conta o seu próprio perfil de navegação</strong> —
 				logins separados, notificação identificada, contador de não lidas na barra lateral.
-				WhatsApp, Teams, Telegram, Discord, Slack e qualquer URL que tenha versão web.
-				É um Electron que abre o site do mensageiro: nada da sua conversa passa por um servidor nosso.
+				WhatsApp, Teams, Telegram, Discord, Slack, ATP Suite e outros sites HTTPS.
+				A versão 2.0 abre cada serviço na WebView do sistema.
 			</p>
 			<div class="cta">
 				<a class="btn btn-primary" href="https://github.com/maiconfontana/multichat/releases/latest">Baixar para <span data-detect>o meu sistema</span></a>
@@ -431,7 +431,7 @@
 			</div>
 			<p class="hero-meta">
 				<span id="version-line">versão —</span>
-				<span class="sep">/</span><span>Electron</span>
+				<span class="sep">/</span><span>Rust + Tauri</span>
 				<span class="sep">/</span><span>sem telemetria</span>
 				<span class="sep">/</span><span>sem cadastro</span>
 			</p>
@@ -510,7 +510,7 @@
 		<div class="dl-sheet-head">
 			<span class="chip">Windows</span>
 			<h3>Windows 10/11 — 64 bits</h3>
-			<p class="note">Sem assinatura de código: o SmartScreen pede <em>Mais informações → Executar assim mesmo</em> na primeira execução.</p>
+			<p class="note">Instalador ou ZIP para Windows x64 com WebView2 Runtime.</p>
 		</div>
 		<ul class="dl-links" id="dl-windows"></ul>
 	</div>
@@ -518,8 +518,8 @@
 	<div class="dl-sheet">
 		<div class="dl-sheet-head">
 			<span class="chip">macOS</span>
-			<h3>Intel e Apple Silicon</h3>
-			<p class="note">Sem notarização da Apple: na primeira abertura, botão direito → <strong>Abrir</strong> ou <em>Ajustes → Privacidade e Segurança → Abrir mesmo assim</em>. A 1.7.1 corrige o falso “danificado” do Gatekeeper.</p>
+			<h3>macOS 14 ou superior</h3>
+			<p class="note">Escolha arm64 para Apple Silicon e x64 para Intel. Se usa a versão 1.x, mantenha uma cópia até concluir a migração.</p>
 		</div>
 		<ul class="dl-links" id="dl-macos"></ul>
 	</div>
@@ -528,7 +528,7 @@
 		<div class="dl-sheet-head">
 			<span class="chip">Linux</span>
 			<h3>Linux — 64 bits</h3>
-			<p class="note">AppImage portátil (<code>chmod +x</code> e execute) ou <code>tar.xz</code> com a mesma build descompactada.</p>
+			<p class="note">AppImage, pacote tar.xz ou DEB para Debian e derivados, conforme a versão.</p>
 		</div>
 		<ul class="dl-links" id="dl-linux"></ul>
 	</div>
@@ -548,21 +548,21 @@
 
 <section class="section-alt" id="recursos">
 	<div class="wrap">
-		<p class="eyebrow">O que a versão atual entrega</p>
+		<p class="eyebrow">MultiChat 2.0</p>
 		<h2>Recursos</h2>
-		<p class="section-sub">Sem roadmap como promessa. Tudo abaixo está no app publicado hoje — se ainda não existe, não está nesta lista.</p>
+		<p class="section-sub">Confira a versão oferecida na área de downloads. Pacotes da série 1.x usam a arquitetura anterior.</p>
 		<ul class="feat">
 			<li>
-				<h3><span class="n">contas</span>Perfil isolado, não aba separada</h3>
-				<p>Dois WhatsApp, dois Teams, o que precisar. Cada conta ganha um <b>perfil de navegação próprio</b>, com cookies e armazenamento separados, então um login não derruba o outro. O mensageiro continua sendo o site oficial: o app abre <code>web.whatsapp.com</code>, <code>teams.microsoft.com</code> e companhia — não existe cliente próprio nem servidor intermediário.</p>
+				<h3><span class="n">contas</span>Um perfil por conta</h3>
+				<p>Abra duas contas do mesmo mensageiro, cada uma com seus próprios cookies e dados locais. Alterne entre elas na barra lateral.</p>
 			</li>
 			<li>
 				<h3><span class="n">memória</span>Hiberna quem está fora de foco</h3>
-				<p>A conta só carrega quando você abre e, depois de <b>60 minutos sem uso</b> (padrão), é descarregada da RAM sem perder o login — o prazo é configurável por conta, e dá para desligar em cada uma. É o que torna possível deixar seis, sete contas montadas num notebook de 8 GB.</p>
+				<p>O aplicativo abre cada conta sob demanda e descarrega contas em segundo plano após <b>60 minutos</b> por padrão. Ajuste o prazo por conta. Durante a hibernação, a página deixa de processar mensagens e alertas.</p>
 			</li>
 			<li>
 				<h3><span class="n">atenção</span>Notificação que diz de onde veio</h3>
-				<p>A notificação nativa traz o <b>nome da conta</b>, o contador de não lidas aparece na barra lateral — e sobre o avatar quando ela está recolhida, a 72 pixels —, e o ícone da bandeja acumula o total. No Mac o Dock ganha o selo vermelho nativo (o oval pequeno do sistema, não um desenho nosso; acima de 99 vira <code>99+</code>). Clique na notificação e a janela foca aquela conta.</p>
+				<p>O nome da conta aparece na notificação. A barra lateral exibe a contagem de não lidas quando o serviço fornece essa informação. Você pode silenciar cada conta separadamente.</p>
 			</li>
 			<li>
 				<h3><span class="n">logo</span>Foto na mesma bolinha da barra</h3>
@@ -570,27 +570,27 @@
 			</li>
 			<li>
 				<h3><span class="n">mexer</span>Reordenar, editar, hibernar por conta</h3>
-				<p>Arraste os itens da barra lateral para mudar a ordem (persistida entre sessões), botão direito abre o menu com editar, notificações, hibernar agora e remover — inclusive a última conta visível, sem o app acordar outra no lugar. Sem contas, ou com todas hibernadas, a área principal explica o que fazer. Cada conta pode apontar para uma <b>URL personalizada</b> — serve qualquer webmail, painel ou chat interno.</p>
+				<p>Arraste as contas para mudar a ordem. Clique com o botão direito para editar, silenciar, hibernar ou remover. A ordem fica salva entre sessões.</p>
 			</li>
 			<li>
-				<h3><span class="n">tela</span>Compartilhar tela funciona</h3>
-				<p>O seletor do WhatsApp Web pede permissão ao navegador e não aparece em Electron comum. Aqui a janela tem um <b>seletor próprio</b>, com miniaturas de telas e janelas, e devolve a escolha certa para a chamada de voz.</p>
+				<h3><span class="n">tela</span>Câmera, áudio e tela</h3>
+				<p>As chamadas e a captura de tela dependem do serviço e do motor web do sistema. A versão 2.0 usa o seletor do sistema quando disponível. Uma conta com captura detectada permanece aberta.</p>
 			</li>
 			<li>
 				<h3><span class="n">rascunho</span>Assistente que não envia por você</h3>
-				<p>Em conta WhatsApp, ele lê só o que está visível na tela, manda para o <b>gateway que você configurar</b> (Responses API ou Chat Completions) e devolve um rascunho no campo de edição. O envio continua sendo seu, sempre. A chave fica criptografada no <code>safeStorage</code> do sistema — nunca num arquivo nosso. Teams e os demais ainda não são suportados.</p>
+				<p>Ao gerar uma sugestão no WhatsApp, o app envia o título e até 30 mensagens visíveis ao <b>gateway escolhido por você</b>. A chave fica no cofre do sistema. Revise a resposta e escolha se quer inseri-la e enviá-la.</p>
 			</li>
 			<li>
 				<h3><span class="n">offline</span>Interface que não depende de CDN</h3>
-				<p>Bootstrap e ícones vêm empacotados dentro do app (<code>src/vendor/</code>). Sem internet a interface continua desenhando; o que não abre é o site do mensageiro, que também não abriria no navegador.</p>
+				<p>Estilos e ícones são distribuídos no aplicativo. Os serviços de mensagens e o gateway de IA precisam de conexão.</p>
 			</li>
 			<li>
 				<h3><span class="n">atalho</span>Link de WhatsApp e reunião do Teams</h3>
-				<p>Clique em <code>whatsapp://</code>, <code>wa.me</code> ou num convite <code>teams.microsoft.com/l/meetup-join</code> e o MultiChat acorda a conta certa. Se existir mais de uma conta daquele serviço, pergunta qual usar. O atalho “abrir no app” do WhatsApp Web deixa de fugir para o cliente oficial.</p>
+				<p>Quando recebe um link compatível de WhatsApp ou Teams, o MultiChat oferece as contas disponíveis. Você pode memorizar a escolha. A associação de protocolos depende do sistema.</p>
 			</li>
 			<li>
 				<h3><span class="n">atualizar</span>Avisa, e você escolhe se instala</h3>
-				<p>O app consulta a API de releases alguns segundos após abrir e, se houver versão nova, mostra a notificação <b>Há uma nova versão disponível</b>. Dá para abrir o changelog ou atualizar e reiniciar — o arquivo é conferido com SHA-256. Também está em <b>Ajuda → Verificar atualizações…</b>. Nada instala sem o seu clique.</p>
+				<p>Use <b>Ajuda → Verificar atualizações</b>. O app consulta o GitHub e oferece a página de downloads. Pacotes preparados para atualização assinada permitem instalar após confirmação.</p>
 			</li>
 		</ul>
 	</div>
@@ -598,102 +598,96 @@
 
 <section class="wrap">
 	<p class="eyebrow">Transparência</p>
-	<h2>O que ainda pesa contra</h2>
-	<p class="section-sub">Assinar software custa dinheiro e é opcional para projeto sem fins lucrativos. Nada abaixo é escondido por má vontade — é o estado real de cada plataforma.</p>
+	<h2>Compatibilidade e migração</h2>
+	<p class="section-sub">Confira o sistema, a arquitetura e as notas da versão antes de instalar.</p>
 	<dl class="compat">
 		<div class="compat-row">
 			<dt>Windows</dt>
-			<dd>O instalador não tem certificado de assinatura de código, então o SmartScreen mostra o aviso na primeira execução. Depois de confirmar <em>Mais informações → Executar assim mesmo</em>, o app abre normalmente e o aviso não volta em atualizações instaladas por cima.</dd>
-			<dd><span class="v-tag v-warn">sem assinatura</span></dd>
+			<dd>O Windows pode exibir um aviso em pacotes sem assinatura. Confira a origem e a integridade do arquivo antes de executar.</dd>
+			<dd><span class="v-tag v-info">WebView2</span></dd>
 		</div>
 		<div class="compat-row">
 			<dt>macOS</dt>
-			<dd>Ainda sem notarização (Apple Developer Program, US$ 99/ano). A 1.7.1 assina o binário de forma ad-hoc: some o diálogo da lixeira; resta o aviso de desenvolvedor não identificado, com “Abrir mesmo assim”. Quem quiser zero aviso compila na própria máquina.</dd>
-			<dd><span class="v-tag v-warn">sem notarização</span></dd>
+			<dd>A separação persistente das contas exige macOS 14 ou superior. Compilações locais com assinatura ad hoc não têm notarização da Apple.</dd>
+			<dd><span class="v-tag v-info">WebKit</span></dd>
 		</div>
 		<div class="compat-row">
 			<dt>Linux</dt>
-			<dd>AppImage e <code>tar.xz</code> 64 bits, distribuídos direto pelo GitHub Releases. Ainda não há repositório APT, Flatpak nem Snap — o <code>update-local.sh</code> cobre a atualização pela linha de comando.</dd>
-			<dd><span class="v-tag v-info">sem pacote de distro</span></dd>
+			<dd>A versão 2.0 usa WebKitGTK 4.1 e GTK 3. Instale os plugins de mídia do GStreamer para áudio e vídeo. O assistente usa Secret Service para guardar a chave.</dd>
+			<dd><span class="v-tag v-info">x86-64</span></dd>
 		</div>
 		<div class="compat-row">
 			<dt>Mudanças no site</dt>
-			<dd>A barra lateral e o contador de não lidas leem o DOM do mensageiro. Quando o WhatsApp Web muda a estrutura, esses contadores podem parar até o próximo ajuste — o envio de mensagens nunca dependeu disso e continua funcionando.</dd>
+			<dd>Contadores, notificações e o assistente dependem do conteúdo apresentado pelo site. Alterações nos mensageiros podem exigir ajustes.</dd>
 			<dd><span class="v-tag v-info">acoplado ao HTML</span></dd>
 		</div>
 		<div class="compat-row">
-			<dt>Tela branca ao trocar de conta</dt>
-			<dd>Já aconteceu de verdade: uma refatoração removeu uma linha e a view de conta hibernada sumia ao voltar. Voltou no <code>v1.6.0</code> e ganhou teste de regressão. Se você vir isso numa versão antiga, atualize.</dd>
-			<dd><span class="v-tag v-ok">corrigido</span></dd>
+			<dt>Contas da versão 1.x</dt>
+			<dd>Na primeira tela, escolha <b>Importar contas da versão anterior</b>. Os cadastros e preferências compatíveis são copiados. Entre novamente nos serviços e configure o gateway de IA.</dd>
+			<dd><span class="v-tag v-warn">novo login</span></dd>
 		</div>
 	</dl>
 </section>
 
 <section class="section-alt">
 	<div class="wrap">
-		<p class="eyebrow">Três passos</p>
+		<p class="eyebrow">Primeiros passos</p>
 		<h2>Instalação</h2>
-		<p class="section-sub">Instale por cima da versão anterior: contas, ordem da barra lateral e preferências são preservados.</p>
+		<p class="section-sub">Para migrar da série 1.x, preserve a instalação antiga até conferir suas contas na nova versão.</p>
 		<ol class="steps">
 			<li>
 				<h3>Windows <span>— instalador NSIS</span></h3>
-				<p>Execute <code>MultiChat-&lt;versão&gt;-setup.exe</code>. Se o SmartScreen aparecer, <em>Mais informações → Executar assim mesmo</em>. O app abre vazio: toque no <b>+</b> para a primeira conta.</p>
+				<p>Confira a origem do arquivo e execute <code>MultiChat-&lt;versão&gt;-setup.exe</code>. Para usar o ZIP, extraia todos os arquivos juntos.</p>
 			</li>
 			<li>
 				<h3>macOS <span>— arm64 ou Intel</span></h3>
-				<p>Abra o <code>.dmg</code> (arm64 para Apple Silicon), arraste para Aplicativos e, na primeira vez, use botão direito → <strong>Abrir</strong> ou libere em Ajustes → Privacidade e Segurança. A 1.7.1 traz assinatura ad-hoc: o macOS não deve mais fingir que o arquivo está corrompido.</p>
+				<p>Abra o <code>.dmg</code> da sua arquitetura e copie o MultiChat para uma pasta de aplicativos. Evite substituir a cópia anterior antes de confirmar a migração.</p>
 			</li>
 			<li>
 				<h3>Linux <span>— x64</span></h3>
-				<p><code>chmod +x MultiChat-*.AppImage</code> e execute o arquivo. Sem instalador, sem dependências extras.</p>
+				<p>Instale o DEB ou dê permissão de execução ao AppImage com <code>chmod +x MultiChat-*.AppImage</code>. Se extrair o tar.xz, abra <code>squashfs-root/AppRun</code>.</p>
 			</li>
 			<li>
 				<h3>Abrir a primeira conta</h3>
-				<p>O <b>＋</b> no topo da barra lateral escolhe o serviço (WhatsApp, Teams, Telegram, Discord, Slack ou URL), o nome e, se quiser, a logo. Alternar é um clique no avatar, ou <code>Ctrl+Tab</code>.</p>
+				<p>O <b>＋</b> no topo da barra lateral escolhe o serviço (WhatsApp, Teams, Telegram, Discord, Slack, ATP Suite ou URL), o nome e, se quiser, a logo. Alternar é um clique no avatar, ou <code>Ctrl+Tab</code>.</p>
 			</li>
 		</ol>
 
 		<div class="src-block">
 			<h3>Rodar direto do código-fonte</h3>
-			<p class="section-sub" style="margin-bottom:18px">Node.js <b>v24</b> é a versão testada (é a que roda no CI e na publicação de release). Dá para começar com v22.12 ou mais novo — o <code>build-local.sh</code> avisa, mas não bloqueia —, desde que o npm seja o que veio junto.</p>
+			<p class="section-sub" style="margin-bottom:18px">Prepare Rust 1.92 ou superior, Node.js 24 e os pré-requisitos do Tauri para o seu sistema.</p>
 			<pre><code>git clone https://github.com/maiconfontana/multichat.git
 cd multichat
-npm install
+npm ci
 npm run start</code></pre>
 			<p class="section-sub" style="margin:0">
-				O repositório traz <code>npm test</code> — são 32 testes unitários que cobrem a política de
-				suspensão, o comparador de versões, o cliente do gateway e o adaptador do WhatsApp
-				rodando num DOM falso — e <code>npm run check</code> para validar a sintaxe de todos os
-				processos. Guia completo no <a href="https://github.com/maiconfontana/multichat#readme">README</a>.
+				Use <code>npm run check</code> e <code>npm test</code> para verificar o código. Veja os testes de interface e do aplicativo nativo no <a href="https://github.com/maiconfontana/multichat#readme">README</a>.
 			</p>
 		</div>
 	</div>
 </section>
 
 <section class="wrap" id="build-local">
-	<p class="eyebrow">Pular o SmartScreen e a quarentena</p>
+	<p class="eyebrow">Ferramentas locais</p>
 	<h2>Atualizar ou compilar na sua máquina</h2>
-	<p class="section-sub">Dois atalhos para quem não quer liberar app baixado manualmente — nenhum dos dois é obrigatório.</p>
+	<p class="section-sub">Use os scripts do repositório para compilar o aplicativo ou atualizar o AppImage no Linux.</p>
 	<div class="tools">
 		<div>
-			<h3>Atualizar pelo terminal (Linux/macOS)</h3>
-			<p>Para quem instalou em <code>~/.local/bin/multichat</code>: baixa a release, confere o SHA-256 contra o <code>SHA256SUMS.txt</code> publicado, troca o binário de forma atômica e guarda backup do anterior.</p>
+			<h3>Atualizar pelo terminal (Linux)</h3>
+			<p>Em instalações AppImage em <code>~/.local/bin/multichat</code>, o script confere o SHA-256, guarda uma cópia da versão anterior e substitui o binário.</p>
 			<pre><code>./update-local.sh              # atualiza
 ./update-local.sh --check      # só diz se há versão nova
 ./update-local.sh --rollback   # volta para o backup</code></pre>
 		</div>
 		<div>
 			<h3>Compilar o binário localmente</h3>
-			<p>Um arquivo gerado na própria máquina não tem marca de origem de download, então não há SmartScreen nem quarentena para contornar. Custa ~1,3 GB de dependências e alguns minutos de build.</p>
+			<p>Com as ferramentas instaladas, os scripts verificam o código, executam testes e geram os pacotes do seu sistema.</p>
 			<pre><code>./build-local.sh               # Linux/macOS
 .\build-local.ps1              # Windows</code></pre>
 		</div>
 	</div>
 	<div class="callout">
-		<strong>Qual escolher?</strong> Na maioria dos casos o pacote pronto é mais simples e mais
-		rápido. Compilar em casa é o substituto de <em>assinar</em> o aplicativo, não um teste de
-		segurança: o projeto não é assinado, e compilar não torna o código mais confiável — só evita
-		os avisos do sistema operacional.
+		<strong>Sobre a assinatura</strong> Compilar localmente permite verificar o código do projeto. A assinatura do distribuidor e a notarização são etapas separadas.
 	</div>
 </section>
 
@@ -701,23 +695,23 @@ npm run start</code></pre>
 	<div class="wrap">
 		<p class="eyebrow">Como é feito</p>
 		<h2>Por dentro</h2>
-		<p class="section-sub">Os números desta seção foram lidos do repositório, e não do marketing dele.</p>
+		<p class="section-sub">Onde ficam os dados do MultiChat e como o aplicativo é distribuído.</p>
 		<dl class="facts">
 			<div>
 				<dt>ARQUITETURA</dt>
-				<dd>Electron <span>— o app abre o site oficial de cada mensageiro numa <code>WebContentsView</code> separada. Associa os protocolos <code>whatsapp://</code> e <code>msteams://</code> no sistema; não há backend próprio.</span></dd>
+				<dd>Rust e Tauri 2 <span>com uma WebView por conta e uma interface local em HTML, CSS e JavaScript.</span></dd>
 			</div>
 			<div>
 				<dt>ONDE VÃO OS DADOS</dt>
-				<dd>Só na sua máquina <span>— contas e preferências ficam no armazenamento local do Electron. O MultiChat não tem servidor para receber suas mensagens.</span></dd>
+				<dd>No dispositivo <span>ficam os perfis das contas, as preferências e as credenciais do assistente no cofre do sistema.</span></dd>
 			</div>
 			<div>
 				<dt>O QUE SAI DA SUA REDE</dt>
-				<dd>A API de releases do GitHub <span>e, se você configurar e usar, o gateway de IA escolhido. A checagem de versão não envia identificadores.</span></dd>
+				<dd>Sites que você abre <span>e a consulta de versões no GitHub. Se você usar o assistente, o contexto selecionado vai para o gateway configurado.</span></dd>
 			</div>
 			<div>
 				<dt>CÓDIGO E LICENÇA</dt>
-				<dd>MIT <span>— <code>src/</code> tem ~2,9 mil linhas de JavaScript em 15 arquivos. Você pode ler, forkar e redistribuir.</span></dd>
+				<dd>MIT <span>com o núcleo em <code>src-tauri/</code> e a interface em <code>ui/</code>.</span></dd>
 			</div>
 			<div>
 				<dt>QUEM CONSTRÓI</dt>
@@ -744,7 +738,7 @@ npm run start</code></pre>
 		<div>
 			<p>Derivado de <a href="https://github.com/dagmoller/whatsapp-electron">whatsapp-electron</a>,
 			de Diego Aguirre, que escreveu a base do app. Créditos mantidos.</p>
-			<p>WhatsApp, Teams, Telegram, Discord e Slack pertencem aos seus respectivos donos. O app abre a versão web deles — não é cliente oficial de nenhum.</p>
+			<p>WhatsApp, Teams, Telegram, Discord, Slack e ATP Suite pertencem aos seus respectivos donos. O app abre a versão web deles — não é cliente oficial de nenhum.</p>
 		</div>
 	</div>
 </footer>
@@ -774,6 +768,7 @@ npm run start</code></pre>
 		],
 		linux: [
 			{ id: "linux-appimage", label: "AppImage", fmt: ".AppImage", primary: true, test: /\.AppImage$/i },
+			{ id: "linux-deb", label: "Debian e derivados", fmt: ".deb", test: /\.deb$/i },
 			{ id: "linux-tarxz", label: "Pacote", fmt: ".tar.xz", test: /\.tar\.xz$/i }
 		]
 	};
@@ -809,23 +804,14 @@ npm run start</code></pre>
 		return d.toLocaleDateString("pt-BR");
 	}
 
-	// URL de download de um arquivo. A API entrega browser_download_url; sem ela,
-	// montamos a versão concreta (v1.6.0) — nunca "latest", porque a lista fixa
-	// deste arquivo é de v1.6.0 e um link "latest" poderia apontar para uma build
-	// mais nova que não existe ainda.
-	var STATIC_TAG = "v1.6.0";
 	function downloadUrl(asset) {
 		if (asset.browser_download_url) return asset.browser_download_url;
-		return DL_BASE + (asset.tag || STATIC_TAG) + "/" + encodeURIComponent(asset.name);
+		return asset.tag ? DL_BASE + encodeURIComponent(asset.tag) + "/" + encodeURIComponent(asset.name) : LATEST;
 	}
 
 	function item(asset, rule) {
 		var li = document.createElement("li");
 		var a = document.createElement("a");
-		// browser_download_url só existe quando a API respondeu. Sem ela, montamos a
-		// URL da versão concreta (STATIC_TAG) — nunca "latest", porque os tamanhos
-		// escritos ao lado são os de v1.6.0 e um link "latest" poderia baixar outra
-		// build com outro tamanho.
 		a.href = downloadUrl(asset);
 		a.rel = "noopener";
 		// O nome completo do arquivo evita ambiguidade entre arquiteturas.
@@ -880,26 +866,6 @@ npm run start</code></pre>
 		if (found === 0) ul.appendChild(emptyLink("Ver na página de releases"));
 	}
 
-	// Conteúdo padrão, sem depender da API: versão, data e tamanho dos arquivos
-	// publicados em v1.6.0. A página já nasce com os downloads no lugar — quando a
-	// API responde, isto é substituído pelos dados da release mais nova. Se ela
-	// falhar (offline ou o limite de 60 consultas/h por IP), o visitante ainda
-	// baixa tudo, só fica uma nota de que a lista é a última publicação conhecida.
-	var STATIC_RELEASE = {
-		tag: "v1.6.0",
-		publishedISO: "2026-09-17",
-		assets: [
-			{ name: "MultiChat-1.6.0-setup.exe", size: 111910972 },
-			{ name: "MultiChat-1.6.0-win-x64.zip", size: 145025985 },
-			{ name: "MultiChat-1.6.0-mac-arm64.dmg", size: 119313622 },
-			{ name: "MultiChat-1.6.0-mac-x64.dmg", size: 123430496 },
-			{ name: "MultiChat-1.6.0-mac-arm64.zip", size: 115480325 },
-			{ name: "MultiChat-1.6.0-mac-x64.zip", size: 119575079 },
-			{ name: "MultiChat-1.6.0.AppImage", size: 127745494 },
-			{ name: "MultiChat-1.6.0.tar.xz", size: 86024492 }
-		]
-	};
-
 	// Status da release. Construído por nós mesmos, sem interpolar texto vindo da
 	// API dentro de HTML: tag_name é dado externo e não merece virar marcação.
 	function setStatus(text, cls) {
@@ -934,13 +900,13 @@ npm run start</code></pre>
 
 		var versionLine = document.getElementById("version-line");
 		if (versionLine) {
-			versionLine.textContent = "v" + String(info.tag || "").replace(/^v/i, "") +
+			versionLine.textContent = (info.tag ? "v" + String(info.tag).replace(/^v/i, "") : "GitHub Releases") +
 				(info.publishedISO ? " · publicada em " + formatDay(info.publishedISO) : "");
 		}
 		setShaLink(info.tag);
 
 		if (mode === "live") setStatus("Release " + info.tag + " no ar", "status-ok");
-		else if (mode === "static") setStatus("API do GitHub indisponível — abaixo está a " + info.tag + ", última publicação conhecida", "status-warn");
+		else if (mode === "static") setStatus("Confira os arquivos na página de versões do GitHub", "status-warn");
 	}
 
 	// Apple Silicon ou Intel? Só Chrome/Edge expõem a arquitetura, e de forma
@@ -1023,8 +989,8 @@ npm run start</code></pre>
 		});
 	}
 
-	// Primeiro o que já sabemos sem perguntar nada; depois a API corrige.
-	renderRelease(STATIC_RELEASE, "init");
+	var EMPTY_RELEASE = { tag: "", publishedISO: "", assets: [] };
+	renderRelease(EMPTY_RELEASE, "init");
 
 	fetch(API, { headers: { Accept: "application/vnd.github+json" } })
 		.then(function (r) {
@@ -1033,13 +999,13 @@ npm run start</code></pre>
 		})
 		.then(function (release) {
 			renderRelease({
-				tag: release.tag_name || STATIC_RELEASE.tag,
-				publishedISO: release.published_at || STATIC_RELEASE.publishedISO,
+				tag: release.tag_name || EMPTY_RELEASE.tag,
+				publishedISO: release.published_at || EMPTY_RELEASE.publishedISO,
 				assets: release.assets || []
 			}, "live");
 		})
 		.catch(function (err) {
-			renderRelease(STATIC_RELEASE, "static");
+			renderRelease(EMPTY_RELEASE, "static");
 			console.warn("MultiChat site: falha ao consultar releases —", err.message);
 		});
 })();

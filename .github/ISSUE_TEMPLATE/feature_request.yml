@@ -10,9 +10,9 @@ body:
         Descreva **o problema** com prioridade sobre a solução: entender o problema costuma abrir
         caminhos melhores do que a primeira ideia de implementação.
 
-        Tenha em mente o escopo do projeto: o MultiChat é um wrapper de mensageiros web em Electron
-        que mantém `contextIsolation` e `sandbox` ativos e os recursos de interface servidos localmente,
-        sem CDN. Veja o [guia de contribuição](https://github.com/maiconfontana/multichat/blob/main/CONTRIBUTING.md).
+        O MultiChat usa Rust e Tauri com perfis isolados para os mensageiros.
+        Os recursos da interface ficam empacotados localmente.
+        Veja o [guia de contribuição](https://github.com/maiconfontana/multichat/blob/main/CONTRIBUTING.md).
 
   - type: checkboxes
     id: preflight

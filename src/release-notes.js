@@ -2,10 +2,8 @@
 
 // Conteúdo do popup "Novidades da versão".
 //
-// Módulo puro (sem `electron`, sem DOM) para poder ser testado em Node, no
-// mesmo espírito de update-check.js e account-shortcuts.js: a leitura, a
-// validação do formato e a decisão de QUAIS versões mostrar ficam aqui; o
-// processo principal só abre a janela e a sidebar/renderer só desenha.
+// Ferramentas de validação e geração das notas de versão em Node.
+// O aplicativo entrega o JSON via Rust e exibe as notas em ui/app.js.
 //
 // Fontes do conteúdo:
 //   src/whats-new.json            → texto curado, versionado junto com o código

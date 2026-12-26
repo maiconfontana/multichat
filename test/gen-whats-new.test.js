@@ -125,5 +125,5 @@ test('não sobrescreve entrada já publicada (só com --force)', () => {
 
 test('o JSON real do repositório passa no --check', () => {
 	const result = execFileSync(process.execPath, [SCRIPT, '--check'], { cwd: ROOT, encoding: 'utf8' });
-	assert.match(result, /cobre a 1\.\d+\.\d+/);
+	assert.ok(result.includes('cobre a ' + require('../package.json').version));
 });

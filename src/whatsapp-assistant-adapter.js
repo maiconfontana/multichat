@@ -19,6 +19,7 @@ function extractVisibleContext(doc) {
 		if (seen.has(box)) continue; seen.add(box);
 		const rect = typeof box.getBoundingClientRect === 'function' ? box.getBoundingClientRect() : { width: 1, height: 1 };
 		if (rect.width === 0 && rect.height === 0) continue;
+		if (doc.defaultView && (rect.bottom <= 0 || rect.top >= doc.defaultView.innerHeight)) continue;
 		const textNode = box.querySelector('.selectable-text, [data-testid="msg-text"]') || box;
 		const text = compact(textNode.innerText || textNode.textContent);
 		if (text) messages.push({ direction: box.classList.contains('message-out') ? 'out' : 'in', text });
@@ -39,4 +40,4 @@ function insertDraft(doc, expectedConversationId, draft) {
 	editor.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: editor.textContent }));
 	return true;
 }
-module.exports = { compact, getConversationIdentity, extractVisibleContext, insertDraft };
+if (typeof module === 'object' && module.exports && typeof window === 'undefined') module.exports = { compact, getConversationIdentity, extractVisibleContext, insertDraft };

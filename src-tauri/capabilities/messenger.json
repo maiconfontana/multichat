@@ -1,0 +1,8 @@
+{
+  "identifier": "messenger",
+  "description": "Cada conta informa seus próprios eventos, sem comandos administrativos",
+  "webviews": ["account-*"],
+  "local": false,
+  "remote": { "urls": ["https://*", "http://localhost:*", "http://127.0.0.1:*"] },
+  "permissions": ["allow-report"]
+}

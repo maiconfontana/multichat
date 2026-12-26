@@ -13,7 +13,7 @@
 // esquecimento: a entrada da versão existir, ter data e ter destaques válidos.
 //
 // --check (usado no CI) falha se a versão atual não tiver entrada válida no
-// JSON — o mesmo papel do teste que impede package.json e constants.js de
+// JSON — o mesmo papel do teste que impede package.json e Cargo.toml de
 // divergirem.
 
 const fs = require('node:fs');

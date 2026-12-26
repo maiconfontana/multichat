@@ -3,8 +3,8 @@
 //
 // A versão aparece em dois lugares que precisam ficar em sincronia — e um
 // teste (test/update-check.test.js) falha se divergirem:
-//   - package.json          (usado pelo electron-builder e por app.getVersion())
-//   - src/constants.js      (usado pelo menu quando roda do código-fonte)
+//   - package.json (usado pelo Tauri)
+//   - src-tauri/Cargo.toml (usado pelo Rust)
 //
 // Uso:
 //   node scripts/bump-version.js 1.6.0
@@ -19,7 +19,7 @@ const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
 const PKG_PATH = path.join(ROOT, "package.json");
-const CONSTANTS_PATH = path.join(ROOT, "src", "constants.js");
+const CARGO_PATH = path.join(ROOT, "src-tauri", "Cargo.toml");
 
 const parse = (raw) => {
 	const match = String(raw).trim().replace(/^v/i, "").match(/^(\d+)\.(\d+)\.(\d+)$/);
@@ -63,26 +63,20 @@ const main = () => {
 		process.exit(1);
 	}
 
-	pkg.version = nextVersion;
-	fs.writeFileSync(PKG_PATH, `${JSON.stringify(pkg, null, 2)}\n`);
-
-	const constantsSource = fs.readFileSync(CONSTANTS_PATH, "utf8");
-	const updated = constantsSource.replace(
-		/(Constants\.version\s*=\s*)"[^"]+"/,
-		`$1"${nextVersion}"`
-	);
-	if (updated === constantsSource) {
-		console.error("Não foi possível atualizar Constants.version em src/constants.js");
-		process.exit(1);
+	const cargo=fs.readFileSync(CARGO_PATH, "utf8");
+	const before='version = "' + currentVersion + '"';
+	if (!cargo.includes(before)) throw Error("Versão divergente no Cargo.toml");
+	pkg.version=nextVersion;
+	fs.writeFileSync(PKG_PATH, JSON.stringify(pkg,null,2) + "\n");
+	fs.writeFileSync(CARGO_PATH, cargo.replace(before, 'version = "' + nextVersion + '"'));
+	const {execFileSync} = require("node:child_process");
+	execFileSync("cargo", ["check","--manifest-path",CARGO_PATH],{stdio:"inherit"});
+	const args = ["install", "--package-lock-only", "--ignore-scripts"];
+	if (process.env.npm_execpath) {
+		execFileSync(process.execPath, [process.env.npm_execpath, ...args], {cwd: ROOT, stdio: "inherit"});
+	} else {
+		execFileSync("npm", args, {cwd: ROOT, stdio: "inherit", shell: process.platform === "win32"});
 	}
-	fs.writeFileSync(CONSTANTS_PATH, updated);
-
-	console.log(`Versão: ${currentVersion} → ${nextVersion}`);
-	console.log("Atualizados: package.json, src/constants.js");
-	console.log("\nPróximos passos:");
-	console.log(`  npm test`);
-	console.log(`  git commit -am "chore: release ${nextVersion}"`);
-	console.log(`  git tag v${nextVersion} && git push origin main --follow-tags`);
+	console.log("Versão atualizada para " + nextVersion);
 };
-
 main();

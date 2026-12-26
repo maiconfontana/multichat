@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MultiChat</title>
+  <link rel="stylesheet" href="vendor/bootstrap-icons.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <nav aria-label="Contas">
+    <header><img src="icon.png" width="31" alt=""><strong>MultiChat</strong><button id="collapse" title="Alternar barra lateral" aria-label="Alternar barra lateral"><i class="bi-layout-sidebar"></i></button></header>
+    <button id="add" class="primary" title="Adicionar conta" aria-label="Adicionar conta"><i class="bi-plus-lg"></i><span>Adicionar conta</span></button>
+    <div id="accountList"></div>
+    <button id="atpLogin" title="Entrar pelo navegador" aria-label="Entrar pelo navegador" hidden><i class="bi-key"></i><span>Entrar pelo navegador</span></button>
+    <div id="toolbar" role="group" aria-labelledby="title" hidden>
+      <span id="title"></span>
+      <button id="ai" title="Assistente do WhatsApp" aria-label="Assistente do WhatsApp"><i class="bi-stars"></i><span>Assistente</span></button>
+      <button id="mute" aria-label="Alternar notificações"></button>
+      <button id="reload" title="Recarregar conta" aria-label="Recarregar conta"><i class="bi-arrow-clockwise"></i></button>
+      <button id="more" title="Opções da conta" aria-label="Opções da conta"><i class="bi-three-dots"></i></button>
+    </div>
+    <footer>
+      <button id="sleepAll" title="Hibernar contas" aria-label="Hibernar contas"><i class="bi-cloud-moon"></i><span>Hibernar contas</span></button>
+      <button id="theme" title="Alternar tema" aria-label="Alternar tema"><i class="bi-moon-stars"></i><span>Tema escuro</span></button>
+      <button id="settings" title="Preferências" aria-label="Preferências"><i class="bi-gear"></i><span>Preferências</span></button>
+    </footer>
+  </nav>
+  <main>
+    <div id="viewport" hidden></div>
+    <section id="welcome" hidden>
+      <img src="icon.png" width="64" alt="">
+      <h1>Adicione sua primeira conta</h1>
+      <p>Escolha um serviço. Você pode conectar várias contas do mesmo mensageiro e alternar entre elas na barra lateral.</p>
+      <div id="services"></div>
+      <button id="import" class="subtle" hidden><i class="bi-box-arrow-in-down"></i>Importar contas da versão anterior</button>
+    </section>
+    <section id="idle" hidden>
+      <i class="bi-cloud-moon"></i>
+      <h1>Contas em repouso</h1>
+      <p>Escolha uma conta na barra lateral para voltar às conversas.</p>
+      <button id="resume" class="primary">Abrir primeira conta</button>
+    </section>
+    <p id="startup" role="status">Abrindo o MultiChat…</p>
+  </main>
+  <aside id="assistant" hidden>
+    <header><i class="bi-stars"></i><strong>Assistente</strong>
+      <button id="configure" title="Gateway e perfis" aria-label="Gateway e perfis"><i class="bi-gear"></i></button>
+      <button id="closeAi" title="Fechar assistente" aria-label="Fechar assistente"><i class="bi-x-lg"></i></button>
+    </header>
+    <div class="stack">
+      <label>Perfil<select id="profile"></select></label>
+      <label>Instrução<textarea id="instruction" rows="3" maxlength="4000" placeholder="Sugira uma resposta curta e cordial"></textarea></label>
+      <label class="switch"><input id="web" type="checkbox"> Permitir pesquisa na web</label>
+      <p id="disclosure"></p>
+      <button id="generate" class="primary"><i class="bi-stars"></i>Gerar sugestão</button>
+      <p id="aiStatus" role="status"></p>
+      <label>Rascunho<textarea id="draft" rows="7" maxlength="8000"></textarea></label>
+      <div class="row">
+        <button id="copy" class="outlined">Copiar</button>
+        <button id="insert" class="primary" disabled>Inserir no WhatsApp</button>
+      </div>
+      <p>Revise a mensagem. Só você pode enviá-la.</p>
+    </div>
+  </aside>
+  <dialog id="modal" aria-labelledby="heading">
+    <header><h2 id="heading"></h2><button id="dismiss" title="Fechar" aria-label="Fechar"><i class="bi-x-lg"></i></button></header>
+    <div id="contents"></div>
+    <p id="error" role="alert" hidden></p>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <template id="accountForm">
+    <form class="stack">
+      <div class="row">
+        <button type="button" id="avatar" title="Escolher imagem da conta" aria-label="Escolher imagem da conta"></button>
+        <div><input id="photo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        <button type="button" id="choose" class="subtle">Escolher imagem</button><button type="button" id="clear" hidden>Remover</button></div>
+      </div>
+      <label>Serviço<select id="service"></select></label>
+      <label id="addressLabel" hidden>Endereço<input id="address" type="url" placeholder="https://exemplo.com" maxlength="4096"></label>
+      <label>Nome da conta<input id="name" maxlength="80" required autocomplete="off" placeholder="Trabalho, família…"></label>
+      <label class="switch"><input type="checkbox" id="notify"> Notificações desta conta</label>
+      <label class="switch"><input type="checkbox" id="autoSleep"> Hibernar quando estiver em segundo plano</label>
+      <label id="minutesLabel">Minutos de inatividade<input type="number" min="1" max="1440" id="minutes" required></label>
+      <button type="submit" class="primary" id="save">Salvar conta</button>
+    </form>
+  </template>
+  <template id="aiForm">
+    <form class="stack" autocomplete="off">
+      <label>Gateway<input id="gateway" required maxlength="100"></label>
+      <label>URL base<input id="base" type="url" required maxlength="2000"></label>
+      <label>Modo<select id="apiMode"><option value="responses">Responses API</option><option value="chat-completions">Chat Completions</option></select></label>
+      <label>Modelo<input id="model" required maxlength="100"></label>
+      <label class="switch"><input type="checkbox" id="capable"> Compatível com pesquisa web</label>
+      <label>Chave de API<input type="password" id="secret" autocomplete="new-password" maxlength="4000"></label>
+      <label class="switch"><input type="checkbox" id="forget"> Excluir a chave salva</label>
+      <p>Ao trocar o endereço, informe outra chave. O teste não salva alterações.</p>
+      <details><summary>Cabeçalhos adicionais</summary><textarea id="headers" aria-label="Cabeçalhos adicionais em JSON" rows="3" placeholder="{}"></textarea></details>
+      <button type="button" id="testGateway" class="outlined">Testar conexão</button>
+      <p id="gatewayResult" role="status"></p>
+      <h3>Perfis de resposta</h3>
+      <div id="profiles" class="stack"></div>
+      <button type="button" class="outlined" id="newProfile">Adicionar perfil</button>
+      <label>Perfil padrão<select id="defaultProfile"></select></label>
+      <button class="primary" type="submit">Salvar preferências</button>
+    </form>
+  </template>
+</body>
+</html>

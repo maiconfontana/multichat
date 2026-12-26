@@ -25,34 +25,14 @@ trabalho que não vai ser aceito — e nós avisamos rápido quando a ideia não
 
 ## Configuração do ambiente
 
-**Requisitos:** Node.js v24 ou superior, npm e git.
+Prepare o [ambiente de desenvolvimento](README.md#desenvolvimento) com Rust, Node.js 24 e as bibliotecas do Tauri do seu sistema. Depois de clonar seu fork, rode os comandos abaixo na raiz.
 
 ```bash
-# 1. Faça um fork pelo botão "Fork" no GitHub e clone o SEU fork
-git clone https://github.com/<seu-usuario>/multichat.git
-cd multichat
-
-# 2. Adicione o repositório original como upstream
 git remote add upstream https://github.com/maiconfontana/multichat.git
-
-# 3. Instale as dependências
-npm install
-
-# 4. Confirme que o ambiente está saudável
-npm test      # testes unitários — devem passar todos
-npm run check # validação de sintaxe dos processos principal e preloads
-```
-
-> **Ambiente headless (servidor, CI, container sem display):** o app Electron não abre.
-> Os testes unitários cobrem a lógica pura (adaptadores com DOM fake, política de recursos)
-> e funcionam normalmente. Para testar a interface, use uma máquina com ambiente gráfico.
-
-### Iniciando o app
-
-```bash
-npm run start
-# ou, em ambiente sem aceleração de hardware:
-npm run start -- --disable-gpu
+npm ci
+npm run check
+npm test
+npm start
 ```
 
 ## Fluxo de trabalho
@@ -127,7 +107,7 @@ Regras:
 
 - [ ] A mudança resolve **um** problema e está descrita no PR (o template guia o preenchimento);
 - [ ] `npm run check` e `npm test` passam localmente;
-- [ ] Código novo relevante vem acompanhado de teste em `test/` (`node --test`, sem framework novo);
+- [ ] Código novo relevante vem acompanhado de testes em Rust, Node, Playwright ou na aplicação nativa;
 - [ ] Nenhum segredo, chave de API, `.env` ou dado pessoal no diff;
 - [ ] O `README.md` foi atualizado se a mudança afeta uso, flags ou estrutura de arquivos;
 - [ ] A mudança roda em Linux, Windows e macOS, ou o PR diz explicitamente onde não foi testada.
@@ -137,51 +117,14 @@ em pull requests encadeados.
 
 ### Escopo do projeto
 
-O MultiChat é um wrapper de mensageiros web em Electron. Contribuições que seguem a
-arquitetura existente (processo principal em `src/main.js`, pontes IPC via preload com
-`contextIsolation` e `sandbox` ativos, interface servida localmente sem CDN) têm prioridade.
+- A lógica do aplicativo fica no Rust em `src-tauri/src/`. A interface em `ui/` e os ícones são locais. Justifique novas dependências no PR.
+- Preserve perfis de armazenamento distintos e a separação entre a interface local e os sites. A permissão `allow-report` só aceita eventos da própria conta. Restrinja comandos administrativos à WebView `shell` e valide seus argumentos no Rust.
+- Mantenha as chaves no cofre de credenciais do sistema e fora de logs, arquivos de exemplo e configurações. Qualquer envio de contexto para o gateway depende de uma ação do usuário. A pessoa revisa e envia as mensagens.
+- Preserve o controle do usuário sobre seus dados. Evite telemetria e coleta de dados sem consentimento explícito e documentado.
 
-**Não são aceitas:**
+## Testes e pacotes
 
-- Mudanças que desliguem o isolamento de contexto (`contextIsolation`, `sandbox`, `nodeIntegration`);
-- Carregamento de recursos de interface via CDN;
-- Telemetria ou coleta de dados sem consentimento explícito e documentado;
-- Envio automático de mensagens sem revisão do usuário;
-- Dependências novas sem justificativa no PR — o projeto mantém a superfície mínima.
-
-### Segurança em primeiro lugar
-
-- A chave de API do assistente é armazenada com `safeStorage` do Electron. Nunca
-  introduza caminhos que gravem chaves em texto puro, em log ou em arquivo de configuração simples;
-- Todo novo canal de IPC precisa validar a origem e os dados no processo principal;
-- Se a sua contribuição **corrige** uma vulnerabilidade, siga a [Política de Segurança](SECURITY.md)
-  em vez de abrir um PR público descrevendo a falha.
-
-## Testes
-
-Não usamos framework de teste: os testes rodam com o runner nativo do Node (`node --test`).
-
-```bash
-npm test                        # todos os testes
-node --test test/assistant-core.test.js   # um arquivo
-node --test --watch             # modo observador
-```
-
-Um teste em `test/` deve ser isolado — sem depender de display, rede externa ou do app
-Electron em execução. Para lógica que toca o DOM de páginas web, use o padrão dos testes
-existentes (`whatsapp-assistant-adapter.test.js` monta um DOM falso).
-
-## Build de distributíveis
-
-Releases são gerados automaticamente por tag `v*.*.*` (veja
-[`.github/workflows/release.yml`](.github/workflows/release.yml)). Para testar localmente:
-
-```bash
-npm run pack          # apenas empacota
-npm run dist:linux    # AppImage + tar.xz
-npm run dist:windows  # instalador NSIS + zip
-npm run dist:mac      # dmg + zip (Intel e Apple Silicon)
-```
+Veja os [comandos de teste](README.md#desenvolvimento) e o [fluxo de distribuição](README.md#empacotamento-e-atualizações). Rode `npm run test:native` para mudanças em perfis, IPC ou ciclo de vida. Para alterações visuais, rode também `npm run test:ui` e inclua capturas com dados fictícios. Indique se a validação usou páginas simuladas, telas públicas de entrada ou uma sessão autenticada.
 
 ## Atribuição e licença
 
