@@ -25,6 +25,16 @@ function manifest(dir, signed) {
   }
   fs.writeFileSync(path.join(dir, 'latest.json'), JSON.stringify({version, platforms, pub_date:new Date().toISOString()},null,2));
 }
+function windowsZip(release, destination) {
+  // Git Bash puts GNU tar ahead of the Windows archiver. GNU tar treats
+  // drive letters as remote hosts and cannot produce a ZIP with -a.
+  const tar = process.platform === 'win32'
+    ? path.join(process.env.SystemRoot, 'System32', 'tar.exe')
+    : 'bsdtar';
+  const files = ['multichat.exe'];
+  if (fs.existsSync(path.join(release, 'WebView2Loader.dll'))) files.push('WebView2Loader.dll');
+  execFileSync(tar, ['-a', '-cf', path.resolve(destination), ...files], {cwd:release});
+}
 function build(target) {
   const signed = !!process.env.MULTICHAT_UPDATER_PUBKEY;
   if (signed !== !!process.env.TAURI_SIGNING_PRIVATE_KEY) throw Error('Configure as duas chaves do atualizador.');
@@ -59,9 +69,7 @@ function build(target) {
     }
   } else if (target.endsWith('windows-msvc')) {
     asset('nsis','-setup.exe',packages['windows-x86_64'],true);
-    const files = ['multichat.exe'];
-    if (fs.existsSync(path.join(release, 'WebView2Loader.dll'))) files.push('WebView2Loader.dll');
-    execFileSync('tar',['-a','-cf',path.join(out,base+'-win-x64.zip'),'-C',release,...files]);
+    windowsZip(release, path.join(out, base+'-win-x64.zip'));
   } else if (target === 'x86_64-unknown-linux-gnu') {
     const name = packages['linux-x86_64'];
     asset('appimage','.AppImage',name,true);
@@ -78,4 +86,4 @@ if (require.main === module) {
   if (process.argv[2]==='manifest') manifest(out,!!process.env.MULTICHAT_UPDATER_PUBKEY);
   else build(process.argv[2]);
 }
-module.exports = {manifest,packages,base};
+module.exports = {manifest,packages,base,windowsZip};
