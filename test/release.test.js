@@ -2,7 +2,28 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { manifest, packages, base } = require('../scripts/release');
+const { execFileSync } = require('node:child_process');
+const { manifest, packages, base, windowsZip } = require('../scripts/release');
+
+test('ZIP portátil contém o executável e inclui a DLL apenas quando presente', {
+  skip: !['darwin','win32'].includes(process.platform)
+}, t => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'mc windows zip '));
+  t.after(() => fs.rmSync(dir,{recursive:true,force:true}));
+  const release = path.join(dir, 'build files');
+  const zip = path.join(dir, base+'-win-x64.zip');
+  fs.mkdirSync(release);
+  fs.writeFileSync(path.join(release, 'multichat.exe'), 'application');
+  fs.writeFileSync(path.join(release, 'multichat.pdb'), 'debug');
+  const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot, 'System32', 'tar.exe') : 'tar';
+  for (const includeDll of [false, true]) {
+    if (includeDll) fs.writeFileSync(path.join(release, 'WebView2Loader.dll'), 'loader');
+    windowsZip(release, zip);
+    assert.equal(fs.readFileSync(zip).readUInt32LE(0), 0x04034b50);
+    const entries = execFileSync(tar, ['-tf', zip], {encoding:'utf8'}).trim().split(/\r?\n/);
+    assert.deepEqual(entries, includeDll ? ['multichat.exe','WebView2Loader.dll'] : ['multichat.exe']);
+  }
+});
 test('manifesto exige os quatro pacotes assinados e todas as exportações', t => {
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'mc-release-'));
   t.after(() => fs.rmSync(dir,{recursive:true,force:true}));
