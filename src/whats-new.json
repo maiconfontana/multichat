@@ -2,6 +2,19 @@
 	"schema": 1,
 	"releases": [
 		{
+			"version": "2.0.1",
+			"date": "2026-12-28",
+			"title": "Microfone no Mac",
+			"highlights": [
+				{
+					"id": "microfone-macos",
+					"icon": "bi-mic",
+					"title": "Mensagens de voz no WhatsApp Web",
+					"body": "Corrigimos uma falha que impedia o Mac de pedir acesso ao microfone. Ao gravar, permita o acesso ao MultiChat e confira se o site indicado é web.whatsapp.com."
+				}
+			]
+		},
+		{
 			"version": "2.0.0",
 			"date": "2026-12-25",
 			"title": "MultiChat 2.0",
