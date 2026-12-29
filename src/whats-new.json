@@ -2,6 +2,25 @@
 	"schema": 1,
 	"releases": [
 		{
+			"version": "2.0.2",
+			"date": "2026-12-28",
+			"title": "Câmera no Mac e compartilhamento de tela",
+			"highlights": [
+				{
+					"id": "camera-macos",
+					"icon": "bi-camera-video",
+					"title": "Acesso à câmera no Mac",
+					"body": "Corrigimos a assinatura do aplicativo para que o Mac possa pedir acesso à câmera. Antes de permitir, confira qual site está solicitando o acesso."
+				},
+				{
+					"id": "captura-hibernacao",
+					"icon": "bi-window",
+					"title": "Proteção contra hibernação",
+					"body": "O MultiChat acompanha pedidos de câmera, microfone e compartilhamento de tela também em páginas incorporadas. Enquanto detecta uma captura, mantém a conta aberta."
+				}
+			]
+		},
+		{
 			"version": "2.0.1",
 			"date": "2026-12-28",
 			"title": "Microfone no Mac",

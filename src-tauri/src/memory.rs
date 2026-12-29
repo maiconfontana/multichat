@@ -9,7 +9,7 @@ use {
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
-pub use macos::{register, restore};
+pub use macos::{native_capture, register, restore};
 #[cfg(windows)]
 mod windows;
 #[cfg(windows)]

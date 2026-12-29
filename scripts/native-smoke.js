@@ -12,6 +12,22 @@ const fixture = `<!doctype html><meta charset="utf-8"><title>Fixture</title><bod
 <script>
 (async () => {
   const name = location.pathname.slice(1);
+  // Probe the actual account engine without requesting any device or picker.
+  // WebKitGTK builds can lack some of these APIs entirely.
+  const media = { secure:isSecureContext, rtc:typeof RTCPeerConnection,
+    recorder:typeof MediaRecorder, enumerate:typeof navigator.mediaDevices?.enumerateDevices };
+  for (const method of ['getUserMedia','getDisplayMedia']) {
+    const devices = navigator.mediaDevices;
+    media[method] = typeof devices?.[method];
+    if (media[method] !== 'function') continue;
+    try {
+      const stream = await devices[method]({audio:false,video:false});
+      stream.getTracks().forEach(t => t.stop());
+      media[method] = 'unexpected stream';
+    } catch (e) {
+      media[method] = e.name;
+    }
+  }
   const blocked = [];
   for (const [cmd, args] of [['control',{command:{action:'state'}}],['assistant',{task:{action:'settings'}}],['update',{action:'check'}],['atp_login',{id:'11111111-1111-4111-8111-111111111111'}]]) {
     try { await window.__TAURI_INTERNALS__.invoke(cmd,args) } catch { blocked.push(cmd); }
@@ -33,7 +49,7 @@ const fixture = `<!doctype html><meta charset="utf-8"><title>Fixture</title><bod
   if (!fresh && !prior.every(v=>v===name)) throw Error('profile mismatch');
   localStorage.name=name;
   document.cookie='profile='+name+'; Path=/; Max-Age=600';
-  await fetch('/result',{method:'POST',body:JSON.stringify({name,prior,blocked,permission:Notification.permission})});
+  await fetch('/result',{method:'POST',body:JSON.stringify({name,prior,blocked,media,permission:Notification.permission})});
   document.title='(' + ((name==='alpha'?3:7) + (fresh?0:10)) + ') Fixture';
 })().catch(e => { document.title='(99) '+e; });
 </script>`;
@@ -48,7 +64,21 @@ const server = createServer((req, res) => {
       if (req.headers.authorization !== 'Bearer fixture-key' || !JSON.parse(body).input) res.writeHead(400);
       res.end('{"output_text":"OK"}'); return;
     }
-    res.setHeader('Content-Type','text/html'); res.end(fixture);
+    res.setHeader('Content-Type','text/html');
+    if (req.url === '/call') {
+      res.end('<iframe src="/share"></iframe>'); return;
+    }
+    if (req.url === '/share') {
+      // Simulate only the innermost frame's signal, without opening a device.
+      // The enclosing frame must have the real account media script injected.
+      res.end(`<script>
+        parent.postMessage({multichatCapture:true}, '*');
+        onmessage = e => {
+          if (e.source === top && e.data === 'stop') parent.postMessage({multichatCapture:false}, '*');
+        };
+      </script>`); return;
+    }
+    res.end(fixture);
   });
 });
 function run(program, args, env) {
@@ -75,7 +105,17 @@ server.listen(0,'127.0.0.1',async () => {
       await run(binary,[],{MULTICHAT_QA_PHASE:phase,MULTICHAT_QA_URL:'http://127.0.0.1:'+server.address().port,MULTICHAT_QA_DIR:dir});
     }
     assert.deepEqual(seen.map(s=>s.name),['alpha','beta','alpha','alpha','beta']);
+    console.log('Account media APIs and invalid requests', JSON.stringify(seen[0].media));
     for (const [i,s] of seen.entries()) {
+      assert.equal(s.media.secure, true);
+      for (const method of ['getUserMedia','getDisplayMedia']) {
+        const result = s.media[method];
+        if (process.platform === 'linux' && result === 'undefined') continue;
+        assert.ok(['TypeError','InvalidStateError','NotAllowedError','NotSupportedError'].includes(result), method + ': ' + result);
+      }
+      if (process.platform !== 'linux') {
+        for (const key of ['rtc','recorder','enumerate']) assert.equal(s.media[key], 'function', key);
+      }
       assert.deepEqual(s.blocked,['control','assistant','update','atp_login']);
       assert.equal(s.permission, i >= 2 && s.name === 'alpha' ? 'denied' : 'granted');
       assert.deepEqual(s.prior,Array(3).fill(i < 2 ? '' : s.name));

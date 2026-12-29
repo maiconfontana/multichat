@@ -264,6 +264,25 @@ async fn run(app: &AppHandle) -> Result<()> {
         if status != previous {
             previous = status.to_owned();
             since = Instant::now();
+            if status.starts_with("frame:") && phase == "restart" {
+                let id = app
+                    .state::<Hub>()
+                    .running
+                    .lock()
+                    .unwrap()
+                    .active
+                    .ok_or("no active account")?;
+                let view = app.get_webview(&label(id)).ok_or("missing account")?;
+                let action = if status == "frame:start" {
+                    "const f = document.createElement('iframe'); f.src = '/call'; document.body.append(f);"
+                } else {
+                    "frames[0].frames[0].postMessage('stop', location.origin);"
+                };
+                view.eval(format!(
+                    "if (location.hostname === '127.0.0.1') {{ {action} }}"
+                ))
+                .map_err(|e| e.to_string())?;
+            }
             if status.starts_with("trim:") {
                 if status == "trim:tray" {
                     let window = shell.window();

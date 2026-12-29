@@ -65,6 +65,7 @@ fn create(
         // JavaScript and break background notification delivery.
         .background_throttling(BackgroundThrottlingPolicy::Throttle)
         .initialization_script(code)
+        .initialization_script_for_all_frames(include_str!("media.js"))
         .on_page_load(move |view, _| {
             let hub = view.state::<Hub>();
             let enabled = hub
@@ -266,6 +267,27 @@ pub fn activate(app: &AppHandle, id: Uuid, target: Option<Url>) -> Result<()> {
     layout(app)?;
     hub.remember_active(id)
 }
+// The timer, the account menu and "hibernate all" need the same final
+// capture check. Explicit deletion remains a separate operation.
+pub async fn hibernate(app: &AppHandle, id: Uuid) -> Result<bool> {
+    #[cfg(target_os = "macos")]
+    if crate::memory::native_capture(app, id).await? {
+        return Ok(false);
+    }
+    if app
+        .state::<Hub>()
+        .running
+        .lock()
+        .unwrap()
+        .capturing
+        .contains(&id)
+    {
+        return Ok(false);
+    }
+    close(app, id)?;
+    Ok(true)
+}
+
 pub fn close(app: &AppHandle, id: Uuid) -> Result<()> {
     let hub = app.state::<Hub>();
     if let Some(v) = app.get_webview(&label(id)) {
@@ -452,6 +474,9 @@ pub async fn report(app: AppHandle, webview: Webview, event: Event) -> Result<()
         }
         Event::Media { active } => {
             let mut running = hub.running.lock().unwrap();
+            if !running.loaded.contains_key(&id) {
+                return Ok(());
+            }
             if active {
                 running.capturing.insert(id);
                 drop(running);
