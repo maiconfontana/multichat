@@ -2,8 +2,8 @@
 	"schema": 1,
 	"releases": [
 		{
-			"version": "2.0.2",
-			"date": "2026-12-28",
+			"version": "2.0.3",
+			"date": "2026-12-29",
 			"title": "Câmera no Mac e compartilhamento de tela",
 			"highlights": [
 				{
@@ -16,7 +16,7 @@
 					"id": "captura-hibernacao",
 					"icon": "bi-window",
 					"title": "Proteção contra hibernação",
-					"body": "O MultiChat acompanha pedidos de câmera, microfone e compartilhamento de tela também em páginas incorporadas. Enquanto detecta uma captura, mantém a conta aberta."
+					"body": "O MultiChat mantém a conta aberta durante pedidos e capturas de câmera, microfone e tela, inclusive em páginas incorporadas. Se o pedido for recusado, a conta pode voltar a hibernar."
 				}
 			]
 		},
