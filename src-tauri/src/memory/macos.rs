@@ -69,18 +69,32 @@ pub fn restore(app: &AppHandle, id: Uuid, closing: bool) -> Result<()> {
     .map_err(|e| e.to_string())
 }
 
+fn capturing(web: &WKWebView) -> bool {
+    // SAFETY: public WKWebView properties on the owning main thread. They
+    // include muted devices and embedded frames. Screen/window state isn't
+    // public on WKWebView, so media.js tracks those streams in every frame.
+    unsafe {
+        web.cameraCaptureState() != WKMediaCaptureState::None
+            || web.microphoneCaptureState() != WKMediaCaptureState::None
+    }
+}
+
+pub async fn native_capture(app: &AppHandle, id: Uuid) -> Result<bool> {
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    app.run_on_main_thread(move || {
+        let _ = tx.send(child(id).is_some_and(|(web, _)| capturing(&web)));
+    })
+    .map_err(|e| e.to_string())?;
+    rx.await.map_err(|e| e.to_string())
+}
+
 // This changes only the view hierarchy. The page, its event loop, storage
 // and history all stay live. Never invoke page JS or clear website data here.
 pub(super) fn reduce(app: &AppHandle, id: Uuid, now: Instant) {
     let Some((web, _parent)) = child(id) else {
         return;
     };
-    // SAFETY: public WKWebView properties on macOS 14+. Check native
-    // capture too, including muted devices and tracks from embedded frames.
-    if unsafe {
-        web.cameraCaptureState() != WKMediaCaptureState::None
-            || web.microphoneCaptureState() != WKMediaCaptureState::None
-    } {
+    if capturing(&web) {
         return;
     }
     {

@@ -37,12 +37,15 @@ function windowsZip(release, destination) {
 }
 // A valid hardened signature can still prevent macOS from showing the prompt.
 // Inspect the actual signed entitlements, not just the build configuration.
-function verifyMacMicrophone(info, entitlements) {
+function verifyMacMedia(info, entitlements) {
   const plist = input => JSON.parse(execFileSync('plutil', ['-convert','json','-o','-','--','-'], {input,encoding:'utf8'}));
-  const usage = plist(info).NSMicrophoneUsageDescription;
-  if (typeof usage !== 'string' || !usage.trim()) throw Error('NSMicrophoneUsageDescription ausente no aplicativo');
-  if (!entitlements.length || plist(entitlements)['com.apple.security.device.audio-input'] !== true) {
-    throw Error('Assinatura sem com.apple.security.device.audio-input');
+  const descriptions = plist(info);
+  const signed = entitlements.length ? plist(entitlements) : {};
+  for (const key of ['NSMicrophoneUsageDescription','NSCameraUsageDescription','NSScreenCaptureUsageDescription']) {
+    if (typeof descriptions[key] !== 'string' || !descriptions[key].trim()) throw Error(key + ' ausente no aplicativo');
+  }
+  for (const key of ['com.apple.security.device.audio-input','com.apple.security.device.camera']) {
+    if (signed[key] !== true) throw Error('Assinatura sem ' + key);
   }
 }
 function build(target) {
@@ -67,7 +70,7 @@ function build(target) {
     const arch = target.startsWith('aarch64') ? 'arm64':'x64';
     const app = path.join(bundle,'macos','MultiChat.app');
     execFileSync('codesign',['--verify','--deep','--strict',app]);
-    verifyMacMicrophone(
+    verifyMacMedia(
       fs.readFileSync(path.join(app,'Contents','Info.plist')),
       execFileSync('codesign',['--display','--entitlements','-','--xml',app])
     );
@@ -100,4 +103,4 @@ if (require.main === module) {
   if (process.argv[2]==='manifest') manifest(out,!!process.env.MULTICHAT_UPDATER_PUBKEY);
   else build(process.argv[2]);
 }
-module.exports = {manifest,packages,base,windowsZip,verifyMacMicrophone};
+module.exports = {manifest,packages,base,windowsZip,verifyMacMedia};

@@ -3,20 +3,28 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { manifest, packages, base, windowsZip, verifyMacMicrophone } = require('../scripts/release');
+const { manifest, packages, base, windowsZip, verifyMacMedia } = require('../scripts/release');
 
-test('macOS exige a descrição e a autorização de entrada de áudio no pacote', {
+test('macOS valida descrições de mídia e assinatura para microfone e câmera', {
   skip: process.platform !== 'darwin'
 }, () => {
   const mac = require('../src-tauri/tauri.conf.json').bundle.macOS;
   const read = file => fs.readFileSync(path.join(__dirname, '../src-tauri', file));
   const info = read('Info.plist');
   const entitlements = read(mac.entitlements);
-  verifyMacMicrophone(info, entitlements);
-  assert.throws(() => verifyMacMicrophone(entitlements, entitlements), /NSMicrophoneUsageDescription/);
-  assert.throws(() => verifyMacMicrophone(info, Buffer.alloc(0)), /audio-input/);
-  assert.throws(() => verifyMacMicrophone(info, info), /audio-input/);
-  assert.throws(() => verifyMacMicrophone(info, entitlements.toString().replace('<true/>','<false/>')), /audio-input/);
+  verifyMacMedia(info, entitlements);
+  for (const name of ['Microphone','Camera','ScreenCapture']) {
+    const key = 'NS' + name + 'UsageDescription';
+    assert.throws(() => verifyMacMedia(info.toString().replace(key,'missing'), entitlements), new RegExp(key));
+  }
+  assert.throws(() => verifyMacMedia(info, Buffer.alloc(0)), /audio-input/);
+  const keys = ['com.apple.security.device.audio-input','com.apple.security.device.camera'];
+  for (const key of keys) {
+    const partial = Object.fromEntries(keys.filter(k => k !== key).map(k => [k,true]));
+    for (const value of [undefined, false, 'true']) {
+      assert.throws(() => verifyMacMedia(info, JSON.stringify({...partial, [key]:value})), new RegExp(key));
+    }
+  }
 });
 
 test('ZIP portátil contém o executável e inclui a DLL apenas quando presente', {

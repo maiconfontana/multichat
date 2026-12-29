@@ -25,7 +25,7 @@ test('sinaliza a captura até a última faixa de mídia terminar', async ({ page
       value: { getUserMedia: media, getDisplayMedia: media }, configurable: true
     });
   });
-  await page.addScriptTag({ path: path.join(__dirname, '../src-tauri/src/bridge.js') });
+  await page.addScriptTag({ path: path.join(__dirname, '../src-tauri/src/media.js') });
   const activity = await page.evaluate(async () => {
     const audio = await navigator.mediaDevices.getUserMedia({ audio: true });
     const screen = await navigator.mediaDevices.getDisplayMedia({ video: true });

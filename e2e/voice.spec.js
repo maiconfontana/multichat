@@ -22,7 +22,7 @@ test('grava áudio sintético e libera a hibernação depois de stop()', async (
       }
     };
   });
-  await page.addScriptTag({ path: path.join(__dirname, '../src-tauri/src/bridge.js') });
+  await page.addScriptTag({ path: path.join(__dirname, '../src-tauri/src/media.js') });
   await page.clock.install();
   const result = await page.evaluate(async () => {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -48,4 +48,33 @@ test('grava áudio sintético e libera a hibernação depois de stop()', async (
   // MediaStreamTrack.stop() does not dispatch "ended". Exercise the bridge timer.
   await page.clock.fastForward(11000);
   expect(await page.evaluate(() => window.activity)).toEqual([true, false]);
+});
+
+test('câmera e microfone virtuais permanecem protegidos com clones e vídeo desativado', async ({ page }) => {
+  await page.route('**/*', route => route.fulfill({contentType:'text/html', body:'<title>Vídeo</title>'}));
+  await page.goto('https://video.test/');
+  await page.clock.install();
+  await page.evaluate(() => {
+    window.activity = [];
+    window.__TAURI_INTERNALS__ = {
+      async invoke(_, {event}) { window.activity.push(event.active); }
+    };
+  });
+  await page.addScriptTag({path:path.join(__dirname, '../src-tauri/src/media.js')});
+  const kinds = await page.evaluate(async () => {
+    const source = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+    window.video = source.getVideoTracks()[0].clone();
+    window.video.enabled = false;
+    window.copy = source.clone();
+    source.getTracks().forEach(t => t.stop());
+    return window.copy.getTracks().map(t => t.kind).sort();
+  });
+  expect(kinds).toEqual(['audio','video']);
+  await page.clock.fastForward(11000);
+  await page.evaluate(() => window.copy.getTracks().forEach(t => t.stop()));
+  await page.clock.fastForward(11000);
+  expect(await page.evaluate(() => window.activity)).toEqual([true]);
+  await page.evaluate(() => window.video.stop());
+  await page.clock.fastForward(11000);
+  expect(await page.evaluate(() => window.activity)).toEqual([true,false]);
 });

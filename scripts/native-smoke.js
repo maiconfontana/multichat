@@ -48,7 +48,21 @@ const server = createServer((req, res) => {
       if (req.headers.authorization !== 'Bearer fixture-key' || !JSON.parse(body).input) res.writeHead(400);
       res.end('{"output_text":"OK"}'); return;
     }
-    res.setHeader('Content-Type','text/html'); res.end(fixture);
+    res.setHeader('Content-Type','text/html');
+    if (req.url === '/call') {
+      res.end('<iframe src="/share"></iframe>'); return;
+    }
+    if (req.url === '/share') {
+      // Simulate only the innermost frame's signal, without opening a device.
+      // The enclosing frame must have the real account media script injected.
+      res.end(`<script>
+        parent.postMessage({multichatCapture:true}, '*');
+        onmessage = e => {
+          if (e.source === top && e.data === 'stop') parent.postMessage({multichatCapture:false}, '*');
+        };
+      </script>`); return;
+    }
+    res.end(fixture);
   });
 });
 function run(program, args, env) {

@@ -199,39 +199,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe, { once: true });
   else observe();
-  // Do not hibernate while a microphone, camera or shared screen is in use.
-  const tracks = new Set();
-  let trackCheck;
-  let capturing = false;
-  const refresh = () => {
-    for (const t of tracks) if (t.readyState === 'ended') {
-      t.removeEventListener('ended', refresh);
-      tracks.delete(t);
-    }
-    // stop() can end a track without an ended event. Only poll during capture.
-    if (tracks.size && !trackCheck) trackCheck = setInterval(refresh, 10000);
-    if (!tracks.size && trackCheck) { clearInterval(trackCheck); trackCheck = 0; }
-    if (capturing !== (tracks.size > 0)) {
-      capturing = tracks.size > 0;
-      post({ type: 'media', active: capturing });
-    }
-  };
-  for (const name of ['getUserMedia', 'getDisplayMedia']) {
-    const devices = navigator.mediaDevices;
-    const original = devices?.[name]?.bind(devices);
-    if (!original) continue;
-    try {
-      devices[name] = async (...args) => {
-        const stream = await original(...args);
-        for (const track of stream.getTracks()) {
-          tracks.add(track);
-          track.addEventListener('ended', refresh, { once: true });
-        }
-        refresh();
-        return stream;
-      };
-    } catch {}
-  }
   addEventListener('pagehide', () => {
     clearTimeout(pending);
     pending = 0;
@@ -242,16 +209,11 @@
     titleObserver.disconnect();
     listObserver?.disconnect();
     pane = undefined;
-    clearInterval(trackCheck);
-    trackCheck = 0;
-    if (capturing) post({ type: 'media', active: false });
-    capturing = false;
   });
   addEventListener('pageshow', e => {
     if (!e.persisted) return;
     last = -1;
     observe();
-    if (tracks.size) refresh();
   });
   for (const type of ['keydown', 'keyup']) addEventListener(type, e => {
     if (e.isTrusted && !e.repeat && ['Control', 'Meta'].includes(e.key)) post({ type: 'hints', show: type === 'keydown' });

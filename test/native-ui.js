@@ -131,6 +131,14 @@
     assert(a.name === 'renamed' && !a.notifications && state.dark && state.collapsed, 'settings');
     assert(state.active === a.id && state.loaded.length === 1, 'lazy restore');
     await unread(a.id, 13);
+    window.qaResult = 'frame:start';
+    await until(async () => (await call('state')).capturing.includes(a.id), 'nested capture');
+    const refused = await call('suspend', { id:a.id }).then(() => '', String);
+    assert(refused.includes('captura de mídia'), 'manual sleep during capture');
+    assert((await call('suspendAll')).loaded.includes(a.id), 'bulk sleep during capture');
+    window.qaResult = 'frame:stop';
+    await until(async () => !(await call('state')).capturing.includes(a.id), 'capture release');
+    await step('nested frame protected from manual and bulk hibernation');
     await change('activate', { id: b.id });
     await unread(b.id, 17);
     await step('restart and isolated sessions confirmed');

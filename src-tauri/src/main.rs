@@ -326,10 +326,9 @@ async fn control(app: AppHandle, webview: Webview, command: Command) -> Result<V
             view.reload().map_err(|e| e.to_string())?;
         }
         Command::Suspend { id } => {
-            if hub.running.lock().unwrap().capturing.contains(&id) {
+            if !views::hibernate(&app, id).await? {
                 return Err("Encerre a captura de mídia antes de hibernar.".into());
             }
-            views::close(&app, id)?;
             let active = hub.running.lock().unwrap().active;
             hub.commit(|s| {
                 s.last = active;
@@ -346,7 +345,7 @@ async fn control(app: AppHandle, webview: Webview, command: Command) -> Result<V
                     .collect::<Vec<_>>()
             };
             for id in ids {
-                views::close(&app, id)?
+                views::hibernate(&app, id).await?;
             }
             let active = hub.running.lock().unwrap().active;
             hub.commit(|s| {
@@ -589,7 +588,7 @@ fn setup(app: &mut tauri::App) -> std::result::Result<(), Box<dyn std::error::Er
             };
             if !due.is_empty() {
                 for id in due {
-                    if let Err(msg) = views::close(&handle, id) {
+                    if let Err(msg) = views::hibernate(&handle, id).await {
                         push(&handle, "error", json!(msg))
                     }
                 }
