@@ -22,6 +22,17 @@ fn settings() -> Settings {
     }
 }
 #[test]
+fn account_media_preserves_browser_consent_and_notification_bridge() {
+    use tauri::webview::{PermissionKind as Kind, PermissionResponse as Response};
+    for kind in [Kind::Microphone, Kind::Camera, Kind::DisplayCapture] {
+        assert_eq!(views::account_permission(kind), Response::Default);
+    }
+    assert_eq!(
+        views::account_permission(Kind::Notifications),
+        Response::Deny
+    );
+}
+#[test]
 fn known_services_are_canonical() {
     for service in [
         Service::Whatsapp,

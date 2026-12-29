@@ -35,6 +35,16 @@ function windowsZip(release, destination) {
   if (fs.existsSync(path.join(release, 'WebView2Loader.dll'))) files.push('WebView2Loader.dll');
   execFileSync(tar, ['-a', '-cf', path.resolve(destination), ...files], {cwd:release});
 }
+// A valid hardened signature can still prevent macOS from showing the prompt.
+// Inspect the actual signed entitlements, not just the build configuration.
+function verifyMacMicrophone(info, entitlements) {
+  const plist = input => JSON.parse(execFileSync('plutil', ['-convert','json','-o','-','--','-'], {input,encoding:'utf8'}));
+  const usage = plist(info).NSMicrophoneUsageDescription;
+  if (typeof usage !== 'string' || !usage.trim()) throw Error('NSMicrophoneUsageDescription ausente no aplicativo');
+  if (!entitlements.length || plist(entitlements)['com.apple.security.device.audio-input'] !== true) {
+    throw Error('Assinatura sem com.apple.security.device.audio-input');
+  }
+}
 function build(target) {
   const signed = !!process.env.MULTICHAT_UPDATER_PUBKEY;
   if (signed !== !!process.env.TAURI_SIGNING_PRIVATE_KEY) throw Error('Configure as duas chaves do atualizador.');
@@ -57,6 +67,10 @@ function build(target) {
     const arch = target.startsWith('aarch64') ? 'arm64':'x64';
     const app = path.join(bundle,'macos','MultiChat.app');
     execFileSync('codesign',['--verify','--deep','--strict',app]);
+    verifyMacMicrophone(
+      fs.readFileSync(path.join(app,'Contents','Info.plist')),
+      execFileSync('codesign',['--display','--entitlements','-','--xml',app])
+    );
     if (process.env.MACOS_DEVELOPER_ID === 'true') {
       execFileSync('xcrun',['stapler','validate',app],{stdio:'inherit'});
       execFileSync('spctl',['--assess','--type','execute',app]);
@@ -86,4 +100,4 @@ if (require.main === module) {
   if (process.argv[2]==='manifest') manifest(out,!!process.env.MULTICHAT_UPDATER_PUBKEY);
   else build(process.argv[2]);
 }
-module.exports = {manifest,packages,base,windowsZip};
+module.exports = {manifest,packages,base,windowsZip,verifyMacMicrophone};

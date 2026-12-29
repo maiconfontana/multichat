@@ -18,6 +18,16 @@ use tauri_plugin_notification::NotificationExt;
 use url::Url;
 use uuid::Uuid;
 
+pub(crate) fn account_permission(kind: PermissionKind) -> PermissionResponse {
+    // The bridge owns notifications so muting applies even after reload.
+    // Wry maps Default to WKPermissionDecisionPrompt for media. This callback
+    // has no requesting frame/origin, so it must never grant media itself.
+    match kind {
+        PermissionKind::Notifications => PermissionResponse::Deny,
+        _ => PermissionResponse::Default,
+    }
+}
+
 // WKWebView omits the Version and Safari tokens. Some messengers use
 // those tokens before checking the engine's capabilities.
 #[cfg(target_os = "macos")]
@@ -66,14 +76,12 @@ fn create(
             let _ = view.eval(format!("window.__multichat?.enable({enabled})"));
         })
         .on_permission_request(move |_view, kind| {
-            // The bridge owns notifications so muting applies even after reload.
-            if matches!(kind, PermissionKind::Notifications) {
-                PermissionResponse::Deny
-            } else {
-                #[cfg(any(target_os = "macos", windows))]
+            let decision = account_permission(kind);
+            #[cfg(any(target_os = "macos", windows))]
+            if decision == PermissionResponse::Default {
                 let _ = crate::memory::restore(_view.app_handle(), id, false);
-                PermissionResponse::Default
             }
+            decision
         })
         .on_navigation(move |url| {
             if url.as_str() == "about:blank" {
