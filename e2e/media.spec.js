@@ -5,6 +5,33 @@ const fs = require('node:fs');
 const { test, expect } = require('@playwright/test');
 const script = path.join(__dirname, '../src-tauri/src/media.js');
 
+test('a recusa rápida libera a conta mesmo com a confirmação de início atrasada', async ({ page }) => {
+  await page.evaluate(() => {
+    window.applied = [];
+    let release;
+    const delay = new Promise(resolve => { release = resolve; });
+    window.confirmStart = release;
+    window.__TAURI_INTERNALS__ = {
+      async invoke(_, {event}) {
+        if (event.active) await delay;
+        window.applied.push(event.active);
+      }
+    };
+    const reject = async () => { throw new TypeError('restrições inválidas'); };
+    Object.defineProperty(navigator, 'mediaDevices', { value: {
+      getUserMedia: reject, getDisplayMedia: reject
+    } });
+  });
+  await page.addScriptTag({ path: script });
+  await page.evaluate(async () => {
+    for (const method of ['getUserMedia','getDisplayMedia']) {
+      await navigator.mediaDevices[method]({video:false,audio:false}).catch(() => {});
+    }
+    window.confirmStart();
+  });
+  await expect.poll(() => page.evaluate(() => window.applied), {timeout:1500}).toEqual([true,false]);
+});
+
 test('protege solicitações pendentes e preserva erros e cancelamentos do navegador', async ({ page }) => {
   await page.evaluate(() => {
     window.activity = [];

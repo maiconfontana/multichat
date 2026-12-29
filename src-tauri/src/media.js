@@ -7,6 +7,23 @@
   let hidden = false;
   let active = false;
   let timer;
+  let sending = false;
+
+  // Tauri schedules each report independently. A rejected request can finish
+  // before Rust processes its start. Keep one IPC in flight per page and
+  // publish the latest state after it settles, without delaying the browser.
+  async function report() {
+    if (sending) return;
+    sending = true;
+    let sent;
+    do {
+      sent = active;
+      try {
+        await window.__TAURI_INTERNALS__?.invoke('report', { event: { type: 'media', active: sent } });
+      } catch {}
+    } while (active !== sent);
+    sending = false;
+  }
 
   function refresh() {
     for (const t of tracks) if (t.readyState === 'ended') {
@@ -22,14 +39,10 @@
     // MediaStreamTrack.stop() doesn't fire ended. Poll only while busy.
     if (active) timer = setInterval(refresh, 10000);
     else clearInterval(timer);
-    // An unloading parent or a missing bridge must not fail the page's call.
-    try {
-      if (window !== window.top) {
-        window.parent?.postMessage({ multichatCapture: active }, '*');
-      } else {
-        window.__TAURI_INTERNALS__?.invoke('report', { event: { type: 'media', active } }).catch(() => {});
-      }
-    } catch {}
+    if (window === window.top) void report();
+    else {
+      try { window.parent?.postMessage({ multichatCapture: active }, '*'); } catch {}
+    }
   }
 
   addEventListener('message', e => {
@@ -91,5 +104,10 @@
     } catch {}
   }
   addEventListener('pagehide', () => { hidden = true; refresh(); });
-  addEventListener('pageshow', () => { hidden = false; refresh(); });
+  addEventListener('pageshow', e => {
+    hidden = false;
+    refresh();
+    // A navigation can discard the previous document before its IPC reply.
+    if (!e.persisted && !active && window === window.top) void report();
+  });
 })();
